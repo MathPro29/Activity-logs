@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { ROUTES, PERMISSIONS } from '@/constants';
+import type { ReactNode } from "react";
+import { ROUTES, PERMISSIONS } from "@/constants";
 import {
   DashboardPage,
   UsersPage,
@@ -7,7 +7,8 @@ import {
   ForbiddenPage,
   LiveTailPage,
   AuditLogsPage,
-} from '@/pages';
+  LogsExplorePage,
+} from "@/pages";
 
 /**
  * Route item config
@@ -58,6 +59,10 @@ export const adminRoutes: RouteConfig[] = [
   {
     path: ROUTES.LOGS_LIVE,
     element: <LiveTailPage />,
+  },
+  {
+    path: ROUTES.LOGS_EXPLORE,
+    element: <LogsExplorePage />,
   },
   {
     path: ROUTES.AUDIT_LOGS,

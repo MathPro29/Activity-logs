@@ -1,4 +1,4 @@
-// ===== Route Paths =====
+﻿// ===== Route Paths =====
 export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
@@ -43,7 +43,7 @@ export const PERMISSIONS = {
   APPROVE_USER: 'approve:user',
 } as const;
 
-// ===== All Permissions (สำหรับ Super Admin) =====
+// ===== All Permissions (เธชเธณเธซเธฃเธฑเธ Super Admin) =====
 export const ALL_PERMISSIONS = Object.values(PERMISSIONS);
 
 // ===== Default Roles =====
@@ -86,6 +86,7 @@ export const MENU_KEYS = {
   ROLES: 'roles',
   SETTINGS: 'settings',
   LOGS_LIVE: 'logs-live',
+  LOGS_EXPLORE: 'logs-explorer',
   AUDIT_LOGS: 'audit-logs',
 } as const;
 
@@ -117,6 +118,9 @@ export const API_ENDPOINTS = {
   AUDIT_LOGS: {
     LIST: '/v1/audit-logs',
     DETAIL: (auditId: string) => `/v1/audit-logs/${auditId}`,
+  },
+  LOGS_EXPLORE: {
+    LIST: '/logs-explorer',
   },
   SETTINGS: {
     GET: '/settings',
@@ -151,9 +155,9 @@ export const PAGINATION = {
 
 // ===== Status Labels =====
 export const STATUS_LABELS: Record<string, string> = {
-  active: 'ใช้งาน',
-  inactive: 'ไม่ใช้งาน',
-  pending: 'รอดำเนินการ',
+  active: 'เนเธเนเธเธฒเธ',
+  inactive: 'เนเธกเนเนเธเนเธเธฒเธ',
+  pending: 'เธฃเธญเธ”เธณเน€เธเธดเธเธเธฒเธฃ',
 };
 
 // ===== Status Colors =====
@@ -162,3 +166,5 @@ export const STATUS_COLORS: Record<string, string> = {
   inactive: 'error',
   pending: 'warning',
 };
+
+

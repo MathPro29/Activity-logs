@@ -30,7 +30,7 @@ export const navigationGroups: NavigationGroup[] = [
       {
         id: "explore-logs",
         label: "Explore Logs",
-        href: "/logs",
+        href: "/logs-explorer",
         icon: Search,
       },
       {

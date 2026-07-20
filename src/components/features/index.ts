@@ -8,8 +8,8 @@
  *
  * วิธีใช้:
  */
-export { default as FiltersCard } from './FiltersCard';
-export { default as TableCard } from './Card';
-export { default as AuditDetailDrawer } from './Drawer';
+export { default as FiltersCard } from './AuditsComponents/FiltersCard';
+export { default as TableCard } from './AuditsComponents/Card';
+export { default as AuditDetailDrawer } from './AuditsComponents/Drawer';
 
 

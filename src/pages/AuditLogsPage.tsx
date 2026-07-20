@@ -13,8 +13,8 @@ import dayjs, { type Dayjs } from "dayjs";
 import { auditService, type AuditLog, type AuditLogFilters } from "@/services";
 import "@/styles/pages/audit-logs.css";
 import RefreshButton from "@/components/global/RefreshButton";
-import FilterCard from "@/components/features/FiltersCard";
-import TableCard from "@/components/features/Card";
+import FilterCard from "@/components/features/AuditsComponents/FiltersCard";
+import TableCard from "@/components/features/AuditsComponents/Card";
 import { AuditDetailDrawer } from "@/components/features";
 
 const { Title, Text } = Typography;

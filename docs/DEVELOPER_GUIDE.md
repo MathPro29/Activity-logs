@@ -1,450 +1,150 @@
-# HR Admin Panel - Developer Guide
+# Omnilogs Frontend Developer Guide
 
-## Quick Start
+คู่มือนี้อธิบายโครงสร้างและแนวทางพัฒนา frontend ของ Omnilogs ซึ่งเป็น React application สำหรับ dashboard การจัดการผู้ใช้ การสำรวจ logs, live tail และ audit logs
+
+## เริ่มต้นใช้งาน
+
+รันคำสั่งจากโฟลเดอร์ `frontend/`
 
 ```bash
-bun install
-bun dev          # เปิดที่ http://localhost:3000
-# Mock login: admin / admin123
+npm install
+npm run dev       # Vite: http://localhost:3000
+npm run build     # ตรวจ TypeScript และ build production
+npm run lint      # ตรวจ ESLint
+npm run preview   # preview build ที่สร้างแล้ว
 ```
 
----
+หากไม่กำหนด `VITE_API_BASE_URL` ระบบ auth, dashboard และ users จะใช้ข้อมูล mock ใน development โดย login ได้ด้วย `admin / admin123` บริการ audit logs ไม่มี mock mode และต้องเชื่อมต่อ backend
 
-## Architecture Overview
+## สถาปัตยกรรม
 
 ```text
-Browser -> React Router -> Layout (Auth/Admin) -> Page -> Service -> API/Mock
-                               |                     |
-                         ProtectedRoute          TanStack Query (server state)
-                         PermissionGuard         Zustand (client state)
+Browser
+  -> App providers (TanStack Query, Ant Design, React Router)
+  -> AppRoutes -> GuestRoute / ProtectedRoute -> AuthLayout หรือ AdminLayout
+  -> Page -> Service -> apiClient -> Omnilogs API
+                         |
+                         +-> Zustand ใช้สำหรับ session และ UI state
 ```
 
-### Tech Stack
+### เทคโนโลยีหลัก
 
-| หมวด | เทคโนโลยี |
-|---------|-------------|
-| Framework | React 18 + Vite 6 + TypeScript |
-| UI | Ant Design (antd) + Tailwind CSS v3 |
-| Routing | React Router v7 |
-| Server State | TanStack Query v5 |
-| Client State | Zustand v5 |
-| Validation | Zod v4 |
+| ส่วน | เทคโนโลยี |
+| --- | --- |
+| Framework | React 19, TypeScript, Vite 6 |
+| UI | Ant Design 6, Tailwind CSS 4 |
+| Routing | React Router DOM 7 |
+| Server state | TanStack Query 5 |
+| Client/session state | Zustand 5 |
+| HTTP | Axios |
+| Validation | Zod 4 |
 | Date | Day.js |
-| Icons | Heroicons |
-| Animation | Motion for React |
-| API | Axios |
-| Loading | react-top-loading-bar |
-| Font | Noto Sans Thai (Google Fonts) |
+| Icons | Heroicons, `@ant-design/icons`, Lucide React |
+| Motion/loading | Motion, `react-top-loading-bar` |
 
----
-
-## Project Structure
+## โครงสร้างไฟล์
 
 ```text
 src/
-  app/theme.ts              # Ant Design theme - ศูนย์กลางการกำหนดสี/ขนาด
-  api/client.ts             # Axios instance + interceptors (401/403 auto-handle)
+  main.tsx                 # entry point
+  App.tsx                  # providers และ BrowserRouter
+  api/client.ts            # Axios, bearer token และ 401/403 handling
+  app/theme.ts             # Ant Design theme และ locale ภาษาไทย
   components/
-    global/                 # Component ที่ใช้ได้ทุกที่ (PageTransition, PermissionGuard, Skeletons)
-    features/               # Component ที่ผูกกับ feature เฉพาะ
-  constants/index.ts        # Permissions, API Endpoints, Query Keys, Routes, Pagination
-  features/                 # Business modules (แยก components/hooks/utils ตาม domain)
-  hooks/                    # Global hooks (usePermission, useLoadingBar)
-  layouts/                  # AuthLayout (login), AdminLayout (sidebar+header+content)
-  pages/                    # Login, Dashboard, Users, Settings, 403, 404
-  routes/                   # ศูนย์กลาง routing ทั้งระบบ
-    routes.tsx              # Route config (data-driven)
-    menu.tsx                # Menu config + icons (sidebar items)
-    helpers.ts              # Menu helpers (findMenuByPath, getFlatMenuItems)
-    AppRoutes.tsx           # Route rendering (สร้าง <Routes> จาก config)
-    ProtectedRoute.tsx      # Route guards (auth + permission)
-    index.ts                # Re-export ทั้งหมด
-  schemas/index.ts          # Zod schemas (login, createUser, editUser, settings, filter)
-  services/                 # API services - รองรับ mock + real (dual-mode)
-  store/                    # Zustand: auth.store (persist), ui.store, app.store
-  styles/pages/             # CSS เฉพาะแต่ละหน้า
-  types/index.ts            # TypeScript interfaces
-  utils/                    # permission helpers (can/canAny/canAll), formatters
+    global/                # shell/navigation, transition, loading และ permission UI
+    features/              # components ที่ใช้ร่วมกับ feature เฉพาะ
+  constants/index.ts       # routes, permissions, endpoints, query keys และค่ากลาง
+  features/                # จุดรวม feature ที่กำลังขยายในอนาคต
+  hooks/                   # usePermission และ useLoadingBar
+  layouts/                 # AuthLayout และ AdminLayout
+  pages/                   # route-level screens
+  routes/                  # route config, menu config และ guards
+  schemas/                 # Zod schemas สำหรับ auth และ forms
+  services/                # service layer ที่เรียก API หรือ mock ตาม config
+  store/                   # auth, UI และ app Zustand stores
+  styles/                  # global, layout และ page-scoped CSS
+  types/                   # shared TypeScript types
+  utils/                   # permission helpers และ formatters
 ```
 
----
+## Routes และหน้าจอ
 
-## Key Patterns
+`src/routes/AppRoutes.tsx` เป็นจุดประกอบ routes ส่วน `src/routes/routes.tsx` เก็บ protected admin routes และ `src/routes/menu.tsx` เก็บรายการ sidebar
 
-### 1. Theme System (src/app/theme.ts)
+| กลุ่ม | Routes |
+| --- | --- |
+| Guest | `/login`, `/register`, `/forgot-password` |
+| Application | `/dashboard`, `/users`, `/settings`, `/logs-live`, `/logs-explorer`, `/audit-logs` |
+| Error | `/403`, `/404` และ fallback `*` |
 
-**ทุก antd component ต้องใช้ theme ที่นี่ ห้าม hardcode สี/ขนาดใน component**
+`AuthLayout` ใช้กับหน้าสำหรับผู้ยังไม่ login และ `AdminLayout` ใช้กับหน้าภายในระบบที่มี sidebar/header การเพิ่มหน้าใหม่ต้องเพิ่ม route ใน `routes.tsx` และเพิ่ม menu ใน `menu.tsx` หากต้องการให้ค้นพบได้จาก navigation อย่าเพิ่ม route ไว้เพียงฝั่งเดียว
 
-```typescript
-// ถูก - ใช้ theme token
-export const antdThemeConfig = {
-  token: { colorPrimary: '#6647F0' },
-  components: {
-    Input: { controlHeight: 36, activeBorderColor: '#6647F0' },
-  },
-};
+## Data และ API
 
-// ผิด - hardcode สีใน component
-<Input style={{ borderColor: '#6647F0' }} />  // ห้ามทำแบบนี้
+- Component และ page ห้ามเรียก Axios โดยตรง ให้เรียกผ่าน service ใน `src/services/`
+- ใช้ `apiClient` จาก `src/api/client.ts` เพื่อให้ได้ base URL, timeout 30 วินาที และ bearer token interceptor
+- `401` จะล้าง auth state แล้ว redirect ไป `/login`; `403` จะ redirect ไป `/403`
+- ใช้ response envelope ของ backend (`success`, `message`, `data`, `meta`) ตาม handler/OpenAPI จริง ห้ามเดารูปแบบ pagination ใหม่
+- เพิ่ม endpoint ที่ `API_ENDPOINTS` และเพิ่ม query key ที่ `QUERY_KEYS` ใน `src/constants/index.ts`
+- ใช้ TanStack Query สำหรับข้อมูลจาก server รวม filter และ scope ทั้งหมดไว้ใน `queryKey`; หลัง mutation ให้ invalidate query ที่เกี่ยวข้อง
+- ใช้ Zustand เฉพาะ session/UI state ไม่คัดลอกข้อมูลจาก query มาเก็บซ้ำใน store
+
+บริการที่มีอยู่คือ `authService`, `dashboardService`, `userService` และ `auditService` โดย backend login จะเรียก `/auth/login` แล้วเรียก `/auth/me` เพื่อประกอบ user model ฝั่ง frontend
+
+## Authorization และ scope
+
+การซ่อนเมนูหรือปุ่มเป็นเพียง usability; backend เป็น security boundary เสมอ ให้ใช้ permission helper (`can`, `canAny`, `canAll`) และ `PermissionGuard`/`ProtectedRoute` แทนการตรวจ role name กระจัดกระจาย
+
+```tsx
+<PermissionGuard permission="user:edit">
+  <Button>แก้ไขผู้ใช้</Button>
+</PermissionGuard>
 ```
 
-### 2. TanStack Query (Server State)
+ต้องจัดการ state ให้แยกกันชัดเจน ได้แก่ loading, empty, error, forbidden, ไม่มี scope, membership หมดอายุ และ feature ถูกปิดใช้งาน สำหรับข้อมูลที่ผูกกับ product/project/environment ให้ใส่ scope ใน query key และ invalidate/reset ข้อมูลเมื่อเปลี่ยน scope
 
-**หลักการ:** ข้อมูลจาก API ทั้งหมดต้องใช้ TanStack Query จัดการ
+## เพิ่ม feature หรือหน้าใหม่
 
-**ช่วยอะไร:**
+1. เพิ่ม type ใน `src/types/` และ schema ใน `src/schemas/` หากมี form/request validation
+2. สร้าง service ใน `src/services/<domain>.service.ts` และ export จาก `src/services/index.ts`
+3. เพิ่ม endpoint/query key ใน `src/constants/index.ts`
+4. สร้าง page ใน `src/pages/` และ export จาก `src/pages/index.ts`
+5. เพิ่ม route ใน `src/routes/routes.tsx` พร้อม permission ที่จำเป็น
+6. เพิ่ม menu ใน `src/routes/menu.tsx` หากหน้าต้องแสดงใน sidebar
+7. เพิ่ม component ที่ใช้ร่วมกันไว้ใน `components/global/`, component ของ feature ไว้ใน `components/features/` หรือ `features/<name>/`
+8. เพิ่ม CSS เฉพาะหน้าใน `src/styles/pages/` เมื่อ theme และ utility classes ไม่เพียงพอ
 
-- Auto caching (staleTime: 5 นาที)
-- Auto refetch เมื่อ data เก่า
-- Loading/error state อัตโนมัติ
-- Invalidation หลัง mutation -> auto refetch
+ทุก async screen ต้องมี loading, empty, error/retry และ permission-denied state ตารางข้อมูลต้องรองรับ narrow viewport ด้วยการ scroll หรือ detail drawer และ filter ที่เปลี่ยนต้อง reset pagination
 
-**จุดที่ใช้:**
+## Environment และความปลอดภัย
 
-| หน้า | Query/Mutation | Query Key | Service |
-|------|---------------|-----------|---------|
-| DashboardPage | `useQuery` | `['dashboard', 'summary']` | `dashboardService.getSummary()` |
-| UsersPage | `useQuery` | `['users', ...filters]` | `userService.getUsers(filters)` |
-| UsersPage | `useMutation` | invalidate `['users']` | `userService.deleteUser(id)` |
-| LoginPage | `useMutation` (manual) | - | `authService.login(credentials)` |
+Frontend อ่านค่าผ่าน `import.meta.env` เท่านั้น
 
-**Pattern:**
+| ตัวแปร | ค่าเริ่มต้น | ความหมาย |
+| --- | --- | --- |
+| `VITE_API_BASE_URL` | `/api` ใน `apiClient` | base URL สำหรับ API; หากไม่กำหนด service ที่รองรับจะใช้ mock mode |
 
-```typescript
-// อ่านข้อมูล
-const { data, isLoading } = useQuery({
-  queryKey: [...QUERY_KEYS.USERS, filters],  // key ต้องรวม filters ด้วย
-  queryFn: () => userService.getUsers(filters),
-});
+ห้ามอ่าน แสดงผล หรือ commit `.env` และห้ามใส่ token, password, secret หรือ raw sensitive log ลง console, analytics หรือ client-side storage
 
-// แก้ไขข้อมูล
-const deleteMutation = useMutation({
-  mutationFn: userService.deleteUser,
-  onSuccess: () => {
-    message.success('ลบสำเร็จ');
-    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS }); // refetch auto
-  },
-});
+## มาตรฐานโค้ดและ UI
+
+- เปิดใช้ TypeScript strict และหลีกเลี่ยง `any`; ใช้ named exports ยกเว้น entry point หรือ convention ของ third party
+- ใช้ Ant Design เป็น component หลัก และใช้ Tailwind สำหรับ layout/spacing; token สีและขนาดกลางอยู่ใน `src/app/theme.ts` หรือ CSS variables
+- ใช้ `Noto Sans Thai` และข้อความที่ผู้ใช้เห็นควรเป็นภาษาไทยให้สอดคล้องกับ locale ที่ตั้งไว้
+- ใช้ `useMemo`/`useCallback` เมื่อมีการคำนวณหนัก ต้องรักษา reference ให้ memoized child หรือเป็น dependency ที่จำเป็น ไม่ใช้เป็นค่าเริ่มต้นทุก component
+- ปุ่มที่มีผลกระทบสูงต้องมี confirmation และแสดงผลสำเร็จ/ผิดพลาดอย่างชัดเจน
+- icon-only control ต้องมี `aria-label`, ทุก form ต้องมี label และทุกการทำงานต้องใช้ keyboard ได้
+- รักษา white-first visual system, contrast ที่อ่านง่าย, focus state ที่เห็นได้ และรองรับ `prefers-reduced-motion`
+- ห้าม log token, password, encryption material, audit secret, decrypted value หรือ raw sensitive log payload
+
+## Verification ก่อนส่งงาน
+
+จาก `frontend/` ให้รัน:
+
+```bash
+npm run build
+npm run lint
 ```
 
-### 3. Zustand (Client State)
+เมื่อเปลี่ยน route ให้ตรวจ guest/authenticated/forbidden/direct URL และเมื่อเปลี่ยน API ให้ตรวจ endpoint, envelope, pagination, auth header, error handling และ scope isolation กับ backend contract หากเปลี่ยน API contract ให้แก้ source contract ฝั่ง backend และรัน OpenAPI validation/sync ตามคู่มือ backend ห้ามแก้ generated spec ด้วยมือ
 
-**หลักการ:** เฉพาะ state ที่ไม่ได้มาจาก API
-
-| Store | Purpose | Persist? |
-|-------|---------|----------|
-| `auth.store` | user, token, permissions, isAuthenticated | Yes (localStorage) |
-| `ui.store` | sidebar collapsed | No |
-| `app.store` | page title, breadcrumbs | No |
-
-### 4. Service Layer (Dual-Mode)
-
-ทุก service ตรวจ `VITE_API_BASE_URL`:
-
-- **ไม่มี** -> ใช้ mock data + delay (development)
-- **มี** -> เรียก API จริงผ่าน Axios
-
-### 5. Permission System (3 ระดับ)
-
-```text
-Route Level:    <ProtectedRoute requiredPermissions={[...]}>
-Menu Level:     filterMenuByPermissions(menuConfig)
-Component Level: <PermissionGuard permission="user:edit"><EditButton /></PermissionGuard>
-```
-
-**กฎ Permission:**
-
-| `requiredPermissions` | ความหมาย |
-|----------------------|---------|
-| `undefined` (ไม่ระบุ) | ทุก role เข้าได้ (แค่ login) |
-| `[]` (array ว่าง) | ทุก role เข้าได้ (แค่ login) |
-| `['user:view']` | ต้องมี permission นี้ |
-| `['user:view', 'user:edit']` | ต้องมีอย่างน้อย 1 (default) |
-| `['user:view', 'user:edit']` + `requireAll: true` | ต้องมีทุกตัว |
-
-### 6. Route System (Data-Driven)
-
-ระบบ routing เป็น **data-driven** - กำหนด config ไว้ที่ `src/routes/` ระบบจะ generate routes + menu อัตโนมัติ
-
-```text
-src/routes/
-  routes.tsx          -> Route config (หน้าไหนบ้าง + permission)
-  menu.tsx            -> Menu config (sidebar items + icons)
-  helpers.ts          -> Menu helpers (findMenuByPath, getFlatMenuItems)
-  AppRoutes.tsx       -> Route rendering (อ่าน config -> สร้าง <Routes>)
-  ProtectedRoute.tsx  -> Route guards (auth + permission)
-  index.ts            -> Re-export ทั้งหมด
-```
-
-**App.tsx เหลือแค่ 3 providers:**
-
-```typescript
-export default function App() {
-  return (
-    <QueryClientProvider client={queryClient}>    // API cache
-      <ConfigProvider theme={...} locale={...}>   // antd theme
-        <BrowserRouter>                           // routing
-          <AppRoutes />                           // <- ทุก route อยู่ที่นี่
-        </BrowserRouter>
-      </ConfigProvider>
-    </QueryClientProvider>
-  );
-}
-```
-
-### 7. Route Layout Rules
-
-| Route | Layout | หมายเหตุ |
-|-------|--------|---------| 
-| `/login` | AuthLayout | Gradient background |
-| `/dashboard`, `/users`, `/settings` | AdminLayout | Sidebar + header |
-| `/403` | AdminLayout | User ต้อง login อยู่แล้ว |
-| `/404`, `*` | **ไม่ใช้ layout** | Standalone full-screen |
-
-### 8. Component Organization
-
-| Folder | หน้าที่ | ตัวอย่าง |
-|--------|--------|---------|
-| `components/global/` | ใช้ได้ทุกหน้า ไม่ผูกกับ feature | PageTransition, Skeletons |
-| `components/features/` | ผูกกับ business module เฉพาะ | UserAvatar, DashboardChart |
-| `features/<name>/` | Full module (components + hooks + utils) | features/payroll/ |
-
-### 9. Loading Strategy
-
-| สถานการณ์ | ใช้อะไร |
-|-----------|--------|
-| เปลี่ยนหน้า (route change) | react-top-loading-bar (สีม่วง 3px) |
-| Fetch API data | Skeleton component (เลียนแบบ layout จริง) |
-| หน้าแสดงผล | Motion animation (fade + slide) |
-
----
-
-## Performance: useCallback และ useMemo
-
-### หลักการตัดสินใจ
-
-```text
-ถามตัวเอง: "ถ้าไม่ใช้ useCallback/useMemo มีปัญหาจริงไหม?"
-  ไม่มี -> ไม่ต้องใช้
-  มี (re-render ซ้ำซ้อน / คำนวณหนัก) -> ใช้
-```
-
-> [!IMPORTANT]
-> อย่าใส่ useCallback/useMemo ทุกที่! ใส่เฉพาะจุดที่มีปัญหา performance จริงเท่านั้น
-
-### useMemo - จำผลลัพธ์ของการคำนวณ
-
-**ใช้เมื่อ:** การคำนวณ/แปลงข้อมูลหนัก ที่ไม่ต้องการทำซ้ำทุก render
-
-```typescript
-// ===== ตัวอย่างที่ 1: Filter + คำนวณจาก data =====
-
-function UsersPage() {
-  const [search, setSearch] = useState('');
-  const { data: users = [] } = useQuery({ ... });
-
-  // useMemo: filter users ตาม search 
-  // ถ้า users หรือ search ไม่เปลี่ยน จะไม่คำนวณใหม่
-  const filteredUsers = useMemo(
-    () => users.filter((u) => u.fullName.includes(search)),
-    [users, search]
-  );
-
-  // useMemo: สถิติจาก filtered users
-  const stats = useMemo(() => ({
-    total: filteredUsers.length,
-    active: filteredUsers.filter((u) => u.status === 'active').length,
-    inactive: filteredUsers.filter((u) => u.status === 'inactive').length,
-  }), [filteredUsers]);
-
-  return (
-    <div>
-      <p>ใช้งาน: {stats.active} / ทั้งหมด: {stats.total}</p>
-      <Table dataSource={filteredUsers} ... />
-    </div>
-  );
-}
-```
-
-```typescript
-// ===== ตัวอย่างที่ 2: แปลง data เป็น antd items =====
-
-function AdminLayout() {
-  const currentUser = useAuthStore((state) => state.currentUser);
-
-  // useMemo: filter menu ตาม permission (ไม่ต้อง filter ซ้ำถ้า permissions ไม่เปลี่ยน)
-  const filteredMenu = useMemo(
-    () => filterMenuByPermissions(menuConfig),
-    [currentUser?.permissions]  // recalculate เมื่อ permissions เปลี่ยน
-  );
-
-  // useMemo: แปลง MenuItem[] -> antd MenuProps['items'] 
-  const antdMenuItems = useMemo(
-    () => toAntdMenuItems(filteredMenu),
-    [filteredMenu]
-  );
-
-  return <Menu items={antdMenuItems} />;
-}
-```
-
-```typescript
-// ===== ตัวอย่างที่ 3: สร้าง columns config สำหรับ Table =====
-
-function UsersPage() {
-  // useMemo: columns ไม่เปลี่ยน ไม่ต้องสร้างใหม่ทุก render
-  const columns = useMemo<ColumnsType<User>>(() => [
-    { title: 'ชื่อ', dataIndex: 'fullName', key: 'name' },
-    { title: 'อีเมล', dataIndex: 'email', key: 'email' },
-    { title: 'สถานะ', dataIndex: 'status', key: 'status',
-      render: (status: string) => <Tag color={STATUS_COLORS[status]}>{STATUS_LABELS[status]}</Tag>,
-    },
-  ], []);
-
-  return <Table columns={columns} />;
-}
-```
-
-### useCallback - จำ function reference
-
-**ใช้เมื่อ:** ส่ง function เป็น props ให้ child component ที่ใช้ `React.memo` หรือเป็น dependency ของ useEffect
-
-```typescript
-// ===== ตัวอย่างที่ 1: Handler ที่ส่งให้ child component =====
-
-function UsersPage() {
-  const queryClient = useQueryClient();
-
-  // useCallback: ถ้า queryClient ไม่เปลี่ยน function reference จะไม่เปลี่ยน
-  // -> child component ที่รับ onDelete จะไม่ re-render โดยไม่จำเป็น
-  const handleDelete = useCallback((id: string) => {
-    Modal.confirm({
-      title: 'ยืนยันการลบ',
-      content: 'ต้องการลบผู้ใช้นี้หรือไม่?',
-      onOk: async () => {
-        await userService.deleteUser(id);
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS });
-        message.success('ลบสำเร็จ');
-      },
-    });
-  }, [queryClient]);
-
-  // useCallback: navigate ไม่เปลี่ยน -> function reference คงที่
-  const handleEdit = useCallback((id: string) => {
-    navigate(`/users/${id}/edit`);
-  }, [navigate]);
-
-  return <UserTable onDelete={handleDelete} onEdit={handleEdit} />;
-}
-
-// Child component ใช้ React.memo เพื่อหลีกเลี่ยง re-render
-const UserTable = React.memo(function UserTable({
-  onDelete,
-  onEdit,
-}: {
-  onDelete: (id: string) => void;
-  onEdit: (id: string) => void;
-}) {
-  // component นี้จะ re-render เฉพาะเมื่อ props เปลี่ยนจริงเท่านั้น
-  return <Table ... />;
-});
-```
-
-```typescript
-// ===== ตัวอย่างที่ 2: Debounced search =====
-
-function UsersPage() {
-  const [filters, setFilters] = useState<UserFilters>({ search: '' });
-
-  // useCallback: function reference คงที่ -> debounce ทำงานถูกต้อง
-  const handleSearch = useCallback(
-    debounce((value: string) => {
-      setFilters((prev) => ({ ...prev, search: value, page: 1 }));
-    }, 300),
-    []
-  );
-
-  return <Input.Search onChange={(e) => handleSearch(e.target.value)} />;
-}
-```
-
-```typescript
-// ===== ตัวอย่างที่ 3: Event handler ที่ใช้ใน useEffect dependency =====
-
-function DashboardPage() {
-  // useCallback: ใช้เป็น dependency ของ useEffect โดยไม่ทำให้ effect re-run ทุก render
-  const fetchData = useCallback(async () => {
-    const summary = await dashboardService.getSummary();
-    setData(summary);
-  }, []);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
-}
-```
-
-### สรุปตาราง: เมื่อไหร่ใช้ / ไม่ใช้
-
-| สถานการณ์ | ใช้ | ไม่ต้องใช้ |
-|-----------|-----|----------|
-| คำนวณ/filter ข้อมูลหนัก | `useMemo` | ถ้า data มีแค่ 10-20 items |
-| สร้าง object/array ส่งเป็น props | `useMemo` | ถ้า child ไม่ใช้ `React.memo` |
-| แปลง data format (mapping) | `useMemo` | ถ้า mapping เบา |
-| ส่ง function เป็น props ให้ `React.memo` child | `useCallback` | ถ้า child ไม่ใช้ `React.memo` |
-| Function เป็น dependency ของ `useEffect` | `useCallback` | ถ้าไม่ได้อยู่ใน deps |
-| Debounced/throttled handler | `useCallback` | - |
-| Simple event handler (onClick) ใน component เดียว | - | ไม่ต้องใช้ `useCallback` |
-| ค่า primitive (string, number) | - | ไม่ต้องใช้ `useMemo` |
-
----
-
-## Adding New Features
-
-### เพิ่มหน้าใหม่ (แก้ 2 ไฟล์)
-
-1. สร้าง page component ใน `src/pages/NewPage.tsx`
-2. Export จาก `src/pages/index.ts`
-3. เพิ่ม permission key + route path ใน `src/constants/index.ts`
-4. เพิ่ม route config ใน **`src/routes/routes.tsx`**
-5. เพิ่ม menu item ใน **`src/routes/menu.tsx`** (ถ้าต้องแสดงใน sidebar)
-6. (optional) สร้าง CSS เฉพาะหน้า `src/styles/pages/new-page.css`
-
-> [!TIP]
-> **ไม่ต้องแก้ `App.tsx` หรือ `AdminLayout.tsx`** - ระบบ generate routes + menu อัตโนมัติ
-
-### เพิ่ม API Service ใหม่
-
-1. สร้าง `src/services/xxx.service.ts`
-2. เพิ่ม API endpoints ใน `src/constants/index.ts` -> `API_ENDPOINTS`
-3. เพิ่ม Query Keys ใน `src/constants/index.ts` -> `QUERY_KEYS`
-4. เพิ่ม types ใน `src/types/index.ts`
-5. Export จาก `src/services/index.ts`
-6. รองรับ mock mode เสมอ
-
-### เพิ่ม Component ใหม่
-
-- ถ้าใช้ได้ทุกหน้า -> `src/components/global/`
-- ถ้าผูกกับ feature แบบง่าย -> `src/components/features/`
-- ถ้า component + hook + util ผูกกัน -> `src/features/<name>/`
-- Export ผ่าน `src/components/index.ts` หรือ `src/features/<name>/index.ts`
-
----
-
-## Environment Variables
-
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `VITE_API_BASE_URL` | No | `/api` | ถ้าไม่ตั้ง = ใช้ mock data |
-
----
-
-## Coding Standards
-
-1. TypeScript strict - ห้าม `any`
-2. Named exports เท่านั้น (except `App` default export)
-3. PascalCase สำหรับ components, camelCase สำหรับ utilities
-4. Validation messages ภาษาไทย
-5. ห้าม Emoji ในโค้ดและ UI -> ใช้ Heroicons / Ant Design Icons
-6. ห้าม hardcode สี -> ใช้ CSS variable หรือ antd theme token
-7. `useCallback` / `useMemo` ใช้เฉพาะจุดที่มีปัญหา performance จริง (ดูหัวข้อ Performance)

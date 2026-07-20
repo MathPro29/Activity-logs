@@ -76,10 +76,9 @@ export const menuConfig: MenuItem[] = [
   },
 
   {
-    key: "logs-explorer",
+    key: MENU_KEYS.LOGS_EXPLORE,
     label: "Logs Explorer",
     icon: (<MagnifyingGlassIcon className="w-5 h-5" />) as ReactNode,
     path: ROUTES.LOGS_EXPLORE,
-    requiredPermissions: [PERMISSIONS.DASHBOARD_VIEW],
   },
 ];

@@ -8,5 +8,6 @@ export { ForbiddenPage } from './ForbiddenPage';
 export { NotFoundPage } from './NotFoundPage';
 export { GenericBlankPage } from './GenericBlankPage';
 export { LiveTailPage } from './LiveTailPage';
+export { LogsExplorePage } from './LogsExplorePage';
 export { AuditLogsPage } from './AuditLogsPage';
 
