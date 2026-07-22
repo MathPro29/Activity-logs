@@ -5,7 +5,7 @@ import {
   FileClock,
   Settings,
   Users,
-  ExternalLink,
+  DatabasePlus,
 } from "lucide-react";
 
 export type NavigationItem = {
@@ -73,15 +73,14 @@ export const navigationGroups: NavigationGroup[] = [
     ],
   },
   {
-    id: "demo",
-    title: "Demo",
+    id: "connections",
+    title: "Connections",
     items: [
       {
-        id: "demo-portal",
-        label: "Demo Portal",
-        href: "http://localhost:3001",
-        icon: ExternalLink,
-        badge: "Demo",
+        id: "connections",
+        label: "Connections",
+        href: "/connections",
+        icon: DatabasePlus,
       },
     ],
   },

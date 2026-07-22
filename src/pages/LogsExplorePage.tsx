@@ -1,12 +1,3 @@
-﻿import LogsStatusCard from "@/components/features/LogsExplorerComponents/Card";
-import MainWindow from "@/components/features/LogsExplorerComponents/MainWindow";
+import { VisualLogSearchBuilder } from "@/features/LogExplorer/VisualLogSearchBuilder";
 
-export const LogsExplorePage = () => {
-  return (
-    <>
-      <LogsStatusCard />
-      <MainWindow />
-    </>
-  );
-};
-
+export const LogsExplorePage = () => <VisualLogSearchBuilder />;

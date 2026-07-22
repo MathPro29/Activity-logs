@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown, Menu, X, User as UserIcon, LogOut } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useAuthStore } from "@/store";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Dropdown, Avatar } from "antd";
 import type { MenuProps } from "antd";
 import { getInitials } from "@/utils";
@@ -35,6 +35,12 @@ export function FloatingDockNavbar({
   const currentUser = useAuthStore((state) => state.currentUser);
   const clearAuth = useAuthStore((state) => state.clearAuth);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // ปิด Floating Dock เมื่อเปลี่ยนหน้า (route location เปลี่ยน)
+  useEffect(() => {
+    closeDock();
+  }, [location.pathname]);
 
   const handleLogout = () => {
     clearAuth();
@@ -178,9 +184,31 @@ export function FloatingDockNavbar({
               <span className="nav-dock__divider" aria-hidden="true" />
             )}
             <div className="nav-dock__actions">
-              <div className="nav-dock__quick-actions" aria-label="Quick navigation">
-                <button type="button" className="nav-dock__quick-link" onClick={() => navigate("/")}>Home</button>
-                <button type="button" className="nav-dock__quick-link" onClick={() => navigate("/logs-explorer")}>Logs Explorer</button>
+              <div
+                className="nav-dock__quick-actions"
+                aria-label="Quick navigation"
+              >
+                <button
+                  type="button"
+                  className="nav-dock__quick-link"
+                  onClick={() => navigate("/")}
+                >
+                  Dashboard
+                </button>
+                <button
+                  type="button"
+                  className="nav-dock__quick-link"
+                  onClick={() => navigate("/logs-explorer")}
+                >
+                  Logs Explorer
+                </button>
+                <button
+                  type="button"
+                  className="nav-dock__quick-link"
+                  onClick={() => navigate("/audit-logs")}
+                >
+                  Audit Logs
+                </button>
               </div>
 
               <Dropdown
@@ -188,8 +216,15 @@ export function FloatingDockNavbar({
                 placement="bottomRight"
                 trigger={["click"]}
               >
-                <button type="button" className="nav-dock__profile" aria-label="Open profile menu">
-                  <Avatar size={{ xs: 32, sm: 36 }} className="nav-dock__avatar">
+                <button
+                  type="button"
+                  className="nav-dock__profile"
+                  aria-label="Open profile menu"
+                >
+                  <Avatar
+                    size={{ xs: 32, sm: 36 }}
+                    className="nav-dock__avatar"
+                  >
                     {currentUser ? getInitials(currentUser.fullName) : "U"}
                   </Avatar>
                 </button>

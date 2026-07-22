@@ -128,7 +128,7 @@ const PayloadViewer = ({ log, onClear }: PayloadViewerProps) => {
               />
               <div>
                 <Typography.Text strong>Message</Typography.Text>
-                <p className="mb-0 mt-2 break-words text-sm text-black/65">
+                <p className="mb-0 mt-2 wrap-break-words text-sm text-black/65">
                   {log.message}
                 </p>
               </div>
@@ -144,13 +144,13 @@ const PayloadViewer = ({ log, onClear }: PayloadViewerProps) => {
                     Copy
                   </Button>
                 </div>
-                <pre className="mt-2 max-h-[300px] overflow-auto rounded-lg border border-[#e9e6f3] bg-[#faf9fc] p-3 text-xs leading-6 text-[#302c3a]">
+                <pre className="mt-2 max-h-75 overflow-auto rounded-lg border border-[#e9e6f3] bg-[#faf9fc] p-3 text-xs leading-6 text-[#302c3a]">
                   {rawPayload}
                 </pre>
               </div>
             </>
           ) : (
-            <pre className="max-h-[520px] overflow-auto rounded-lg border border-[#e9e6f3] bg-[#faf9fc] p-4 text-xs leading-6 text-[#302c3a]">
+            <pre className="max-h-130 overflow-auto rounded-lg border border-[#e9e6f3] bg-[#faf9fc] p-4 text-xs leading-6 text-[#302c3a]">
               {rawLog}
             </pre>
           )}

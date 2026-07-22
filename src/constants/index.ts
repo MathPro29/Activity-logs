@@ -1,4 +1,4 @@
-﻿// ===== Route Paths =====
+// ===== Route Paths =====
 export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
@@ -93,20 +93,20 @@ export const MENU_KEYS = {
 // ===== API Endpoints =====
 export const API_ENDPOINTS = {
   AUTH: {
-    LOGIN: '/auth/login',
-    REGISTER: '/auth/register',
-    FORGOT_PASSWORD: '/auth/forgot-password',
-    RESET_PASSWORD: '/auth/reset-password',
-    LOGOUT: '/auth/logout',
-    REFRESH: '/auth/refresh',
-    ME: '/auth/me',
+    LOGIN: '/v1/auth/login',
+    REGISTER: '/v1/auth/register',
+    FORGOT_PASSWORD: '/v1/auth/forgot-password',
+    RESET_PASSWORD: '/v1/auth/reset-password',
+    LOGOUT: '/v1/auth/logout',
+    REFRESH: '/v1/auth/refresh-token',
+    ME: '/v1/auth/me',
   },
   USERS: {
-    LIST: '/users',
-    DETAIL: (id: string) => `/users/${id}`,
-    CREATE: '/users',
-    UPDATE: (id: string) => `/users/${id}`,
-    DELETE: (id: string) => `/users/${id}`,
+    LIST: '/v1/admin/show-users',
+    DETAIL: (id: string) => `/v1/users/${id}`,
+    CREATE: '/v1/users',
+    UPDATE: (id: string) => `/v1/users/${id}`,
+    DELETE: (id: string) => `/v1/users/${id}`,
   },
   ROLES: {
     LIST: '/roles',

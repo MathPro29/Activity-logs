@@ -1,10 +1,8 @@
-import { Button, Card as AntCard, Col, DatePicker, Flex, Input, Row, Select } from "antd";
+import { Button, Card as AntCard, Col, Flex, Input, Row, Select } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
-import dayjs, { type Dayjs } from "dayjs";
+import { DatePicker, type DateRange } from "@/components";
 
-const { RangePicker } = DatePicker;
-
-export type DateRange = [Dayjs | null, Dayjs | null] | null;
+export type { DateRange };
 
 export interface FilterCardProps {
   keywordInput: string;
@@ -120,20 +118,12 @@ const FilterCard = ({
           />
         </Col>
         <Col xs={24} md={12} lg={8}>
-          <RangePicker
-            showTime={{
-              defaultValue: [
-                dayjs("00:00:00", "HH:mm:ss"),
-                dayjs("23:59:59", "HH:mm:ss"),
-              ],
-            }}
-            format="YYYY-MM-DD HH:mm:ss"
+          <DatePicker.RangePicker
             value={dateRange}
             onChange={(value) => {
               setDateRange(value);
               setPage(1);
             }}
-            style={{ width: "100%" }}
           />
         </Col>
       </Row>

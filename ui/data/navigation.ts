@@ -73,15 +73,15 @@ export const navigationGroups: NavigationGroup[] = [
     ],
   },
   {
-    id: "demo",
-    title: "Demo",
+    id: "connections",
+    title: "Connections",
     items: [
       {
-        id: "demo-portal",
-        label: "Demo Portal",
-        href: "http://localhost:3001",
+        id: "Connections",
+        label: "Connections",
+        href: "/connections",
         icon: ExternalLink,
-        badge: "Demo",
+        badge: "Connections",
       },
     ],
   },

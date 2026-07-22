@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import {
   App,
   Button,
@@ -12,7 +13,8 @@ import {
 import { AuditOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { useQuery } from "@tanstack/react-query";
-import { auditService } from "@/services";
+import { auditService, userService } from "@/services";
+import { useAuthStore } from "@/store";
 
 const { Title, Text } = Typography;
 
@@ -53,6 +55,37 @@ export function AuditDetailDrawer({
   }
 
   const { message } = App.useApp();
+  const currentUser = useAuthStore((state) => state.currentUser);
+
+  const usersQuery = useQuery({
+    queryKey: ["users", "list-all"],
+    queryFn: () => userService.getUsers({ page: 1, pageSize: 100 }),
+  });
+
+  const userMap = useMemo(() => {
+    const map: Record<number, string> = {};
+    if (currentUser) {
+      const currentId = Number(currentUser.id);
+      if (!isNaN(currentId) && currentId > 0) {
+        map[currentId] = currentUser.fullName || currentUser.username || currentUser.email;
+      }
+    }
+
+    const rawList = Array.isArray(usersQuery.data)
+      ? usersQuery.data
+      : Array.isArray((usersQuery.data as any)?.data)
+        ? (usersQuery.data as any).data
+        : [];
+
+    for (const u of rawList) {
+      const numericId = Number(u.id ?? u.user_id ?? u.ID);
+      if (!isNaN(numericId) && numericId > 0) {
+        map[numericId] = u.fullName || u.full_name || u.username || u.name || u.email;
+      }
+    }
+    return map;
+  }, [currentUser, usersQuery.data]);
+
   const detail = useQuery({
     queryKey: ["audit-log", selectedAuditId],
     queryFn: () => auditService.getById(selectedAuditId!),
@@ -126,9 +159,16 @@ export function AuditDetailDrawer({
                 {
                   key: "actor",
                   label: "Actor",
-                  children: detail.data.actor_user_id
-                    ? `User #${detail.data.actor_user_id}`
-                    : "System",
+                  children: (() => {
+                    const actorId = detail.data.actor_user_id !== undefined ? Number(detail.data.actor_user_id) : undefined;
+                    const mappedName = actorId !== undefined ? userMap[actorId] : undefined;
+                    return (
+                      detail.data.actor_name ||
+                      mappedName ||
+                      detail.data.actor_email ||
+                      (actorId ? `User #${actorId}` : "System")
+                    );
+                  })(),
                 },
                 {
                   key: "resource",

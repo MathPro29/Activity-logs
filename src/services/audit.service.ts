@@ -6,6 +6,8 @@ export type AuditResult = 'SUCCESS' | 'FAILED' | 'DENIED' | string;
 export interface AuditLog {
   audit_id: string;
   actor_user_id?: number;
+  actor_name?: string;
+  actor_email?: string;
   product_id?: number;
   action: string;
   resource_type: string;

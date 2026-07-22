@@ -54,7 +54,7 @@ const MainWindow = () => {
   return (
     <section
       aria-label="Logs and payload viewer"
-      className="mt-4 grid min-h-[560px] grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(280px,1fr)]"
+      className="mt-4 grid min-h-140 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(280px,1fr)]"
     >
       <Card
         title="Logs"
@@ -62,16 +62,15 @@ const MainWindow = () => {
         className="min-w-0 shadow-sm"
         styles={{ body: { padding: 0 } }}
       >
-        <div className="max-h-[620px] overflow-y-auto">
+        <div className="max-h-155 overflow-y-auto">
           {sampleLogs.length > 0 ? (
             sampleLogs.map((log) => (
               <button
                 key={log.id}
                 type="button"
                 onClick={() => setSelectedLog(log)}
-                className={`block w-full border-b border-black/5 px-5 py-4 text-left transition-colors hover:bg-[#faf9ff] ${
-                  selectedLog?.id === log.id ? "bg-[#f0edff]" : "bg-white"
-                }`}
+                className={`block w-full border-b border-black/5 px-5 py-4 text-left transition-colors hover:bg-[#faf9ff] ${selectedLog?.id === log.id ? "bg-[#f0edff]" : "bg-white"
+                  }`}
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <Tag color={levelColor[log.level]}>{log.level}</Tag>
