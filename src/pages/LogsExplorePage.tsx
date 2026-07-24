@@ -1,3 +1,5 @@
-import { VisualLogSearchBuilder } from "@/features/LogExplorer/VisualLogSearchBuilder";
+import { VisualLogSearchBuilder } from "@/features/log-explorer/VisualLogSearchBuilder";
 
-export const LogsExplorePage = () => <VisualLogSearchBuilder />;
+export function LogsExplorePage() {
+  return <VisualLogSearchBuilder />;
+}

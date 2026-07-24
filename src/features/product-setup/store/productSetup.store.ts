@@ -1,0 +1,85 @@
+import { create } from "zustand";
+import type {
+  FeatureNode,
+  GeneratedApiKeyInfo,
+  ProductSetupDraft,
+  ProjectInfo,
+  TestLogResult,
+} from "../types/productSetup.types";
+
+interface ProductSetupState {
+  currentStepIndex: number; // 0..6
+  productId: number | null;
+  productDraft: ProductSetupDraft;
+  projects: ProjectInfo[];
+  features: FeatureNode[];
+  generatedApiKey: GeneratedApiKeyInfo | null;
+  testLogResult: TestLogResult | null;
+  isValidationPassed: boolean;
+  validationErrors: string[];
+
+  // Actions
+  setStepIndex: (index: number) => void;
+  nextStep: () => void;
+  prevStep: () => void;
+  setProductId: (id: number) => void;
+  updateProductDraft: (partial: Partial<ProductSetupDraft>) => void;
+  setProjects: (projects: ProjectInfo[]) => void;
+  setFeatures: (features: FeatureNode[]) => void;
+  setGeneratedApiKey: (key: GeneratedApiKeyInfo | null) => void;
+  setTestLogResult: (result: TestLogResult | null) => void;
+  setValidationStatus: (passed: boolean, errors?: string[]) => void;
+  resetSetup: () => void;
+}
+
+const initialDraft: ProductSetupDraft = {
+  product_name: "",
+  product_code: "",
+  description: "",
+  is_active: true,
+  setup_status: "DRAFT",
+  environments: [
+    { environment_code: "DEV", environment_name: "Development", environment_type: "DEVELOPMENT", is_default: true, is_active: true },
+    { environment_code: "PROD", environment_name: "Production", environment_type: "PRODUCTION", is_default: false, is_active: true },
+  ],
+  projects: [],
+  features: [],
+};
+
+export const useProductSetupStore = create<ProductSetupState>((set) => ({
+  currentStepIndex: 0,
+  productId: null,
+  productDraft: initialDraft,
+  projects: [],
+  features: [],
+  generatedApiKey: null,
+  testLogResult: null,
+  isValidationPassed: false,
+  validationErrors: [],
+
+  setStepIndex: (index) => set({ currentStepIndex: Math.max(0, Math.min(6, index)) }),
+  nextStep: () => set((state) => ({ currentStepIndex: Math.min(6, state.currentStepIndex + 1) })),
+  prevStep: () => set((state) => ({ currentStepIndex: Math.max(0, state.currentStepIndex - 1) })),
+  setProductId: (id) => set({ productId: id }),
+  updateProductDraft: (partial) =>
+    set((state) => ({
+      productDraft: { ...state.productDraft, ...partial },
+    })),
+  setProjects: (projects) => set({ projects }),
+  setFeatures: (features) => set({ features }),
+  setGeneratedApiKey: (key) => set({ generatedApiKey: key }),
+  setTestLogResult: (result) => set({ testLogResult: result }),
+  setValidationStatus: (passed, errors = []) => set({ isValidationPassed: passed, validationErrors: errors }),
+  resetSetup: () =>
+    set({
+      currentStepIndex: 0,
+      productId: null,
+      productDraft: initialDraft,
+      projects: [],
+      features: [],
+      generatedApiKey: null,
+      testLogResult: null,
+      isValidationPassed: false,
+      validationErrors: [],
+    }),
+}));

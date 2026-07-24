@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import {
   HomeIcon,
   UsersIcon,
-  BoltIcon,
   MagnifyingGlassIcon,
   ClipboardDocumentCheckIcon,
 } from "@heroicons/react/24/outline";
@@ -68,17 +67,23 @@ export const menuConfig: MenuItem[] = [
     path: ROUTES.AUDIT_LOGS,
   },
 
-  {
-    key: MENU_KEYS.LOGS_LIVE,
-    label: "Live Tail",
-    icon: (<BoltIcon className="w-5 h-5" />) as ReactNode,
-    path: ROUTES.LOGS_LIVE,
-  },
+  // {
+  //   key: MENU_KEYS.LOGS_LIVE,
+  //   label: "Live Tail",
+  //   icon: (<BoltIcon className="w-5 h-5" />) as ReactNode,
+  //   path: ROUTES.LOGS_LIVE,
+  // },
 
   {
     key: MENU_KEYS.LOGS_EXPLORE,
     label: "Logs Explorer",
     icon: (<MagnifyingGlassIcon className="w-5 h-5" />) as ReactNode,
     path: ROUTES.LOGS_EXPLORE,
+  },
+  {
+    key: MENU_KEYS.CONNECTIONS,
+    label: "Connections",
+    icon: (<MagnifyingGlassIcon className="w-5 h-5" />) as ReactNode,
+    path: ROUTES.CONNECTIONS,
   },
 ];

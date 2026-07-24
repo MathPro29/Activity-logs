@@ -97,12 +97,12 @@ export const authService = {
       fullName: `${meData.first_name || ''} ${meData.last_name || ''}`.trim() || 'Admin User',
       phone: meData.phone_number || '',
       department: 'Platform',
-      position: meData.platform_role_name,
+      position: meData.platform_role_name || tokens.role,
       status: meData.is_active ? 'active' : 'inactive',
       roles: [
         {
           id: 'platform-role',
-          name: meData.platform_role_name,
+          name: meData.platform_role_name || tokens.role || 'god',
           permissions: [],
         }
       ],

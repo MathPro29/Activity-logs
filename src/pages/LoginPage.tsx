@@ -1,16 +1,16 @@
-import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { Card, Form, Input, Button, Typography, message, Divider } from 'antd';
+import { useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { Card, Form, Input, Button, Typography, message, Divider } from "antd";
 import {
   UserIcon,
   LockClosedIcon,
   ArrowRightIcon,
-} from '@heroicons/react/24/outline';
-import { motion } from 'motion/react';
-import { loginSchema, type LoginFormData } from '@/schemas';
-import { authService } from '@/services';
-import { useAuthStore } from '@/store';
-import { ROUTES } from '@/constants';
+} from "@heroicons/react/24/outline";
+import { motion } from "motion/react";
+import { loginSchema, type LoginFormData } from "@/schemas";
+import { authService } from "@/services";
+import { useAuthStore } from "@/store";
+import { ROUTES } from "@/constants";
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -21,7 +21,9 @@ export function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [form] = Form.useForm();
 
-  const from = (location.state as { from?: { pathname: string } })?.from?.pathname || ROUTES.DASHBOARD;
+  const from =
+    (location.state as { from?: { pathname: string } })?.from?.pathname ||
+    ROUTES.DASHBOARD;
 
   const handleSubmit = async (values: LoginFormData) => {
     // Validate ด้วย Zod
@@ -38,11 +40,11 @@ export function LoginPage() {
     try {
       const response = await authService.login(result.data);
       setAuth(response);
-      message.success('เข้าสู่ระบบสำเร็จ');
+      message.success("เข้าสู่ระบบสำเร็จ");
       navigate(from, { replace: true });
     } catch (error: unknown) {
       const err = error as { message?: string };
-      message.error(err?.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง');
+      message.error(err?.message || "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง");
     } finally {
       setLoading(false);
     }
@@ -59,7 +61,10 @@ export function LoginPage() {
         >
           <div
             className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4"
-            style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-purple-250))' }}
+            style={{
+              background:
+                "linear-gradient(135deg, var(--color-primary), var(--color-purple-250))",
+            }}
           >
             <LockClosedIcon className="w-8 h-8 text-white" />
           </div>
@@ -88,7 +93,7 @@ export function LoginPage() {
           <Form.Item
             name="username"
             label="ชื่อผู้ใช้"
-            rules={[{ required: true, message: 'กรุณากรอกชื่อผู้ใช้' }]}
+            rules={[{ required: true, message: "กรุณากรอกชื่อผู้ใช้" }]}
           >
             <Input
               prefix={<UserIcon className="w-4 h-4 text-gray-400" />}
@@ -99,7 +104,7 @@ export function LoginPage() {
           <Form.Item
             name="password"
             label="รหัสผ่าน"
-            rules={[{ required: true, message: 'กรุณากรอกรหัสผ่าน' }]}
+            rules={[{ required: true, message: "กรุณากรอกรหัสผ่าน" }]}
           >
             <Input.Password
               prefix={<LockClosedIcon className="w-4 h-4 text-gray-400" />}
@@ -115,7 +120,7 @@ export function LoginPage() {
               block
               style={{
                 height: 48,
-                fontSize: '1rem',
+                fontSize: "1rem",
                 fontWeight: 600,
                 borderRadius: 10,
               }}
@@ -128,20 +133,24 @@ export function LoginPage() {
           </Form.Item>
           <div className="flex items-center justify-between text-sm">
             <a href={ROUTES.FORGOT_PASSWORD}>ลืมรหัสผ่าน?</a>
-            <a href={ROUTES.REGISTER} className="font-medium">สมัครสมาชิก</a>
+            <a href={ROUTES.REGISTER} className="font-medium">
+              สมัครสมาชิก
+            </a>
           </div>
         </Form>
 
         {/* Demo credentials */}
         <div
           className="mt-4 p-3 rounded-lg text-center"
-          style={{ background: 'var(--color-purple-50)' }}
+          style={{ background: "var(--color-purple-50)" }}
         >
           <Paragraph
             className="mb-0 text-xs"
-            style={{ color: 'var(--color-text-secondary)' }}
+            style={{ color: "var(--color-text-secondary)" }}
           >
-            ทดสอบเข้าสู่ระบบ: admin / admin123
+            ทดสอบเข้าสู่ระบบ: <br />
+            Email : godmode@godmail.com <br />
+            Password : OhMyGod999@!
           </Paragraph>
         </div>
       </motion.div>

@@ -1,5 +1,4 @@
 import {
-  Activity,
   Search,
   Boxes,
   FileClock,
@@ -29,17 +28,17 @@ export const navigationGroups: NavigationGroup[] = [
     items: [
       {
         id: "explore-logs",
-        label: "Explore Logs",
+        label: "Logs Explorer",
         href: "/logs-explorer",
         icon: Search,
       },
-      {
-        id: "live-tail",
-        label: "Live Tail",
-        href: "/logs-live",
-        icon: Activity,
-        badge: "Live",
-      },
+      // {
+      //   id: "live-tail",
+      //   label: "Live Tail",
+      //   href: "/logs-live",
+      //   icon: Activity,
+      //   badge: "Live",
+      // },
       {
         id: "audit-logs",
         label: "Audit Logs",

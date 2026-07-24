@@ -8,31 +8,33 @@ import {
   LiveTailPage,
   AuditLogsPage,
   LogsExplorePage,
+  ProductCreatePage,
+  Connections,
 } from "@/pages";
 
 /**
  * Route item config
- * เพิ่มหน้าใหม่ = เพิ่ม 1 entry ที่นี่ + สร้าง page component
+ * เน€เธเธดเนเธกเธซเธเนเธฒเนเธซเธกเน = เน€เธเธดเนเธก 1 entry เธ—เธตเนเธเธตเน + เธชเธฃเนเธฒเธ page component
  */
 export interface RouteConfig {
-  /** path ของ route */
+  /** path เธเธญเธ route */
   path: string;
-  /** page component ที่จะ render */
+  /** page component เธ—เธตเนเธเธฐ render */
   element: ReactNode;
-  /** permissions ที่ต้องมี (undefined หรือ [] = ทุก role เข้าได้ แค่ login) */
+  /** permissions เธ—เธตเนเธ•เนเธญเธเธกเธต (undefined เธซเธฃเธทเธญ [] = เธ—เธธเธ role เน€เธเนเธฒเนเธ”เน เนเธเน login) */
   requiredPermissions?: string[];
-  /** ต้องมี permission ทุกตัว (default: false) */
+  /** เธ•เนเธญเธเธกเธต permission เธ—เธธเธ เธ•เธฑเธง (default: false) */
   requireAll?: boolean;
 }
 
 /**
- * Admin Routes - หน้าที่ใช้ AdminLayout (sidebar + header)
+ * Admin Routes - เธซเธเนเธฒเธ—เธตเนเนเธเน AdminLayout (sidebar + header)
  *
- * วิธีเพิ่มหน้าใหม่:
- * 1. สร้าง page component ใน src/pages/
- * 2. เพิ่ม route config ที่นี่
- * 3. เพิ่ม menu config ที่ src/routes/menu.tsx (ถ้าต้องการแสดงใน sidebar)
- * 4. เพิ่ม permission key ที่ src/constants/index.ts
+ * เธงเธดเธเธตเน€เธเธดเนเธกเธซเธเนเธฒเนเธซเธกเน:
+ * 1. เธชเธฃเนเธฒเธ page component เนเธ src/pages/
+ * 2. เน€เธเธดเนเธก route config เธ—เธตเนเธเธตเน
+ * 3. เน€เธเธดเนเธก menu config เธ—เธตเน src/routes/menu.tsx (เธ–เนเธฒเธ•เนเธญเธเธเธฒเธฃเนเธชเธ”เธเนเธ sidebar)
+ * 4. เน€เธเธดเนเธก permission key เธ—เธตเน src/constants/index.ts
  */
 export const adminRoutes: RouteConfig[] = [
   {
@@ -45,7 +47,7 @@ export const adminRoutes: RouteConfig[] = [
     element: <UsersPage />,
     requiredPermissions: [PERMISSIONS.USER_VIEW],
   },
-  // TODO: เพิ่มหน้าในอนาคต
+  // TODO: เน€เธเธดเนเธกเธซเธเนเธฒเนเธเธญเธเธฒเธเธ•
   // {
   //   path: ROUTES.ROLES,
   //   element: <RolesPage />,
@@ -69,8 +71,15 @@ export const adminRoutes: RouteConfig[] = [
     element: <AuditLogsPage />,
   },
   {
+    path: ROUTES.PRODUCTS,
+    element: <ProductCreatePage />,
+  },
+  {
     path: ROUTES.FORBIDDEN,
     element: <ForbiddenPage />,
-    // ไม่ต้องเช็ค permission - แค่ต้อง login
+  },
+  {
+    path: ROUTES.CONNECTIONS,
+    element: <Connections />,
   },
 ];

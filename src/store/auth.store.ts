@@ -1,6 +1,6 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import type { AuthState, LoginResponse } from '@/types';
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import type { AuthState, LoginResponse } from "@/types";
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -14,8 +14,10 @@ export const useAuthStore = create<AuthState>()(
       setAuth: (data: LoginResponse) => {
         set({
           currentUser: data.user,
-          roles: data.user.roles.map((r) => r.name),
-          permissions: data.user.permissions,
+          roles: (data.user.roles ?? [])
+            .map((r) => r?.name ? r.name.trim().toLowerCase().replace(/\s+/g, "_") : "")
+            .filter(Boolean),
+          permissions: data.user.permissions ?? [],
           isAuthenticated: true,
           accessToken: data.accessToken,
         });
@@ -36,7 +38,7 @@ export const useAuthStore = create<AuthState>()(
       },
     }),
     {
-      name: 'hr-auth-storage',
+      name: "hr-auth-storage",
       partialize: (state) => ({
         currentUser: state.currentUser,
         roles: state.roles,
@@ -44,6 +46,6 @@ export const useAuthStore = create<AuthState>()(
         isAuthenticated: state.isAuthenticated,
         accessToken: state.accessToken,
       }),
-    }
-  )
+    },
+  ),
 );

@@ -8,6 +8,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { apiClient } from "@/api";
 import { ROUTES } from "@/constants";
+import { getErrorMessage } from "@/utils/error";
 const { Title, Text } = Typography;
 type ResetValues = { newPassword: string; confirmPassword: string };
 export default function ForgotPassword() {
@@ -22,8 +23,8 @@ export default function ForgotPassword() {
       setEmail(v.email);
       setStep(1);
       message.success("Request accepted. Set a new password.");
-    } catch (e: any) {
-      message.error(e?.message || "Unable to process request.");
+    } catch (error: unknown) {
+      message.error(getErrorMessage(error, "Unable to process request."));
     } finally {
       setLoading(false);
     }
@@ -40,8 +41,8 @@ export default function ForgotPassword() {
       window.setTimeout(() => {
         window.location.href = ROUTES.LOGIN;
       }, 1500);
-    } catch (e: any) {
-      message.error(e?.message || "Unable to change password.");
+    } catch (error: unknown) {
+      message.error(getErrorMessage(error, "Unable to change password."));
     } finally {
       setLoading(false);
     }

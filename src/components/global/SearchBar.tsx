@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Input } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 
@@ -27,11 +27,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 }) => {
   const [internalValue, setInternalValue] = useState(externalValue ?? "");
 
-  useEffect(() => {
-    if (externalValue !== undefined) {
-      setInternalValue(externalValue);
-    }
-  }, [externalValue]);
+
+  const value = externalValue ?? internalValue;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value;
@@ -40,7 +37,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   };
 
   const handleSearch = () => {
-    onSearch?.(internalValue.trim());
+    onSearch?.(value.trim());
   };
 
   return (
@@ -52,7 +49,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       size={size}
       prefix={<SearchOutlined className="text-black/45" />}
       placeholder={placeholder}
-      value={internalValue}
+      value={value}
       onChange={handleChange}
       onPressEnter={handleSearch}
     />

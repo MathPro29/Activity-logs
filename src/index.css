@@ -91,6 +91,7 @@ body {
 .ant-btn-primary {
   background: var(--color-black) !important;
   border-color: var(--color-black) !important;
+  color: var(--color-white) !important;
 }
 
 .ant-btn-primary:hover {

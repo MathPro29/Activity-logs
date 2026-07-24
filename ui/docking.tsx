@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown, Menu, X } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { navigationGroups, type NavigationItem } from "./data/navigation";
 
@@ -27,20 +27,20 @@ export function FloatingDockNavbar({
   const menuId = useId();
   const shouldReduceMotion = useReducedMotion();
 
-  function clearCollapseTimer() {
+  const clearCollapseTimer = useCallback(() => {
     if (collapseTimeoutRef.current !== null) {
       window.clearTimeout(collapseTimeoutRef.current);
       collapseTimeoutRef.current = null;
     }
-  }
+  }, []);
 
-  function openDock() {
+  const openDock = useCallback(() => {
     clearCollapseTimer();
     setIsExpanded(true);
     setIsOpen(true);
-  }
+  }, [clearCollapseTimer]);
 
-  function closeDock() {
+  const closeDock = useCallback(() => {
     clearCollapseTimer();
     setIsOpen(false);
 
@@ -53,16 +53,16 @@ export function FloatingDockNavbar({
       setIsExpanded(false);
       collapseTimeoutRef.current = null;
     }, 630);
-  }
+  }, [clearCollapseTimer, shouldReduceMotion]);
 
-  function toggleDock() {
+  const toggleDock = useCallback(() => {
     if (isOpen) {
       closeDock();
       return;
     }
 
     openDock();
-  }
+  }, [closeDock, isOpen, openDock]);
 
   useEffect(() => {
     function handlePointerDown(event: PointerEvent) {
@@ -88,7 +88,7 @@ export function FloatingDockNavbar({
       document.removeEventListener("keydown", handleKeyDown);
       clearCollapseTimer();
     };
-  }, [shouldReduceMotion]);
+  }, [clearCollapseTimer, closeDock]);
 
   function handleNavigate(item: NavigationItem) {
     closeDock();
@@ -98,7 +98,7 @@ export function FloatingDockNavbar({
       return;
     }
 
-    window.location.href = item.href;
+    window.location.assign(item.href);
   }
 
   return (

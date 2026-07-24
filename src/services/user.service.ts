@@ -1,6 +1,7 @@
 import { apiClient } from '@/api';
 import { API_ENDPOINTS } from '@/constants';
 import type { User, PaginatedResponse, UserFilterParams, ApiResponse } from '@/types';
+import { normalizeUsersResponse } from '@/utils/userNormalizer';
 
 // ===== Mock Users =====
 const MOCK_USERS: User[] = [
@@ -123,45 +124,19 @@ const USE_MOCK = !import.meta.env.VITE_API_BASE_URL;
 export const userService = {
   getUsers: async (params: UserFilterParams): Promise<PaginatedResponse<User>> => {
     try {
-      const response = await apiClient.get<any>(API_ENDPOINTS.USERS.LIST, { params });
-      const rawData = response.data?.data;
-      const list: any[] = Array.isArray(rawData)
-        ? rawData
-        : Array.isArray(rawData?.data)
-          ? rawData.data
-          : Array.isArray(response.data)
-            ? response.data
-            : [];
-
-      const normalized: User[] = list.map((u: any) => ({
-        id: String(u.id ?? u.user_id ?? u.ID ?? ""),
-        username: u.username || "",
-        email: u.email || "",
-        fullName: u.full_name || u.fullName || u.username || u.email || "",
-        phone: u.phone || u.phone_number || "",
-        department: u.department || "",
-        position: u.position || "",
-        status: u.status || "active",
-        roles: u.roles || [],
-        permissions: u.permissions || [],
-        createdAt: u.created_at || u.createdAt || "",
-        updatedAt: u.updated_at || u.updatedAt || "",
-      }));
-
-      const combinedMap = new Map<string, User>();
-      for (const u of MOCK_USERS) {
-        combinedMap.set(String(u.id), u);
-      }
-      for (const u of normalized) {
-        if (u.id) {
-          combinedMap.set(String(u.id), u);
-        }
-      }
-
-      const allUsers = Array.from(combinedMap.values());
+      const response = await apiClient.get<unknown>(API_ENDPOINTS.USERS.LIST, {
+        params,
+      });
+      const combined = new Map<string, User>(
+        MOCK_USERS.map((user) => [String(user.id), user]),
+      );
+      normalizeUsersResponse(response.data).forEach((user) => {
+        if (user.id) combined.set(String(user.id), user);
+      });
+      const data = Array.from(combined.values());
       return {
-        data: allUsers,
-        total: allUsers.length,
+        data,
+        total: data.length,
         page: params.page || 1,
         pageSize: params.pageSize || 100,
         totalPages: 1,

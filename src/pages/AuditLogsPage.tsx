@@ -11,11 +11,12 @@ import {
   type AuditLogFilters,
 } from "@/services";
 import { useAuthStore } from "@/store";
+import { buildUserDisplayMap } from "@/utils/userDisplay";
 import "@/styles/pages/audit-logs.css";
 import RefreshButton from "@/components/global/RefreshButton";
-import FilterCard from "@/components/features/AuditsComponents/FiltersCard";
-import TableCard from "@/components/features/AuditsComponents/Card";
-import { AuditDetailDrawer } from "@/components/features";
+import AuditLogFiltersCard from "@/components/features/audit-logs/AuditLogFiltersCard";
+import AuditLogTableCard from "@/components/features/audit-logs/AuditLogTableCard";
+import { AuditLogDetailDrawer } from "@/components/features";
 
 const { Title, Text } = Typography;
 
@@ -79,31 +80,10 @@ export function AuditLogsPage() {
     queryFn: () => userService.getUsers({ page: 1, pageSize: 100 }),
   });
 
-  const userMap = useMemo(() => {
-    const map: Record<number, string> = {};
-    if (currentUser) {
-      const currentId = Number(currentUser.id);
-      if (!isNaN(currentId) && currentId > 0) {
-        map[currentId] =
-          currentUser.fullName || currentUser.username || currentUser.email;
-      }
-    }
-
-    const rawList = Array.isArray(usersQuery.data)
-      ? usersQuery.data
-      : Array.isArray((usersQuery.data as any)?.data)
-        ? (usersQuery.data as any).data
-        : [];
-
-    for (const u of rawList) {
-      const numericId = Number(u.id ?? u.user_id ?? u.ID);
-      if (!isNaN(numericId) && numericId > 0) {
-        map[numericId] =
-          u.fullName || u.full_name || u.username || u.name || u.email;
-      }
-    }
-    return map;
-  }, [currentUser, usersQuery.data]);
+  const userMap = useMemo(
+    () => buildUserDisplayMap(currentUser, usersQuery.data),
+    [currentUser, usersQuery.data],
+  );
 
   const resetFilters = () => {
     setKeywordInput("");
@@ -233,7 +213,7 @@ export function AuditLogsPage() {
         <RefreshButton filters={filters} />
       </Flex>
 
-      <FilterCard
+      <AuditLogFiltersCard
         keywordInput={keywordInput}
         setKeywordInput={setKeywordInput}
         setKeyword={setKeyword}
@@ -249,7 +229,7 @@ export function AuditLogsPage() {
         resetFilters={resetFilters}
       />
 
-      <TableCard
+      <AuditLogTableCard
         columns={columns}
         audits={audits}
         page={page}
@@ -259,7 +239,7 @@ export function AuditLogsPage() {
         setSelectedAuditId={setSelectedAuditId}
       />
 
-      <AuditDetailDrawer
+      <AuditLogDetailDrawer
         selectedAuditId={selectedAuditId}
         onClose={() => setSelectedAuditId(undefined)}
       />

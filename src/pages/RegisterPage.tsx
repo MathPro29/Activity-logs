@@ -13,6 +13,7 @@ import { motion } from 'motion/react';
 import { registerSchema, type RegisterFormData } from '@/schemas';
 import { authService } from '@/services';
 import { ROUTES } from '@/constants';
+import { getErrorMessage } from '@/utils/error';
 
 const { Title, Text } = Typography;
 
@@ -37,8 +38,8 @@ export function RegisterPage() {
       await authService.register(result.data);
       message.success('สมัครสมาชิกสำเร็จแล้ว คุณสามารถเข้าสู่ระบบได้ทันที');
       navigate(ROUTES.LOGIN, { replace: true });
-    } catch (error: any) {
-      const errMsg = error?.response?.data?.error?.message || error?.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง';
+    } catch (error: unknown) {
+      const errMsg = getErrorMessage(error, 'Unable to register. Please try again.');
       message.error(errMsg);
     } finally {
       setLoading(false);

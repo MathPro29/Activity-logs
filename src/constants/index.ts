@@ -13,6 +13,8 @@ export const ROUTES = {
   SETTINGS: '/settings',
   LOGS_LIVE: '/logs-live',
   AUDIT_LOGS: '/audit-logs',
+  PRODUCTS: '/products',
+  CONNECTIONS: '/connections',
   FORBIDDEN: '/403',
   NOT_FOUND: '/404',
 } as const;
@@ -39,11 +41,14 @@ export const PERMISSIONS = {
   SETTINGS_VIEW: 'settings:view',
   SETTINGS_EDIT: 'settings:edit',
 
+  // Connections
+  CONNECTION_VIEW: 'connection:view',
+
   // Approvals
   APPROVE_USER: 'approve:user',
 } as const;
 
-// ===== All Permissions (เธชเธณเธซเธฃเธฑเธ Super Admin) =====
+// ===== All Permissions (เน€เธเธเน€เธเธ“เน€เธเธเน€เธเธเน€เธเธ‘เน€เธย Super Admin) =====
 export const ALL_PERMISSIONS = Object.values(PERMISSIONS);
 
 // ===== Default Roles =====
@@ -88,6 +93,8 @@ export const MENU_KEYS = {
   LOGS_LIVE: 'logs-live',
   LOGS_EXPLORE: 'logs-explorer',
   AUDIT_LOGS: 'audit-logs',
+  PRODUCTS: 'products',
+  CONNECTIONS: 'connections',
 } as const;
 
 // ===== API Endpoints =====
@@ -126,6 +133,9 @@ export const API_ENDPOINTS = {
     GET: '/settings',
     UPDATE: '/settings',
   },
+  CONNECTIONS: {
+    LIST: '/connections',
+  },
 } as const;
 
 // ===== Query Keys =====
@@ -155,9 +165,9 @@ export const PAGINATION = {
 
 // ===== Status Labels =====
 export const STATUS_LABELS: Record<string, string> = {
-  active: 'เนเธเนเธเธฒเธ',
-  inactive: 'เนเธกเนเนเธเนเธเธฒเธ',
-  pending: 'เธฃเธญเธ”เธณเน€เธเธดเธเธเธฒเธฃ',
+  active: 'เน€เธยเน€เธยเน€เธยเน€เธยเน€เธเธ’เน€เธย',
+  inactive: 'เน€เธยเน€เธเธเน€เธยเน€เธยเน€เธยเน€เธยเน€เธยเน€เธเธ’เน€เธย',
+  pending: 'เน€เธเธเน€เธเธเน€เธโ€เน€เธเธ“เน€เธโฌเน€เธยเน€เธเธ”เน€เธยเน€เธยเน€เธเธ’เน€เธเธ',
 };
 
 // ===== Status Colors =====
@@ -166,5 +176,6 @@ export const STATUS_COLORS: Record<string, string> = {
   inactive: 'error',
   pending: 'warning',
 };
+
 
 

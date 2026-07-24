@@ -11,3 +11,7 @@ export { LiveTailPage } from './LiveTailPage';
 export { LogsExplorePage } from './LogsExplorePage';
 export { AuditLogsPage } from './AuditLogsPage';
 
+
+export { ProductCreatePage } from './ProductCreatePage';
+export { Connections } from './Connections';
+

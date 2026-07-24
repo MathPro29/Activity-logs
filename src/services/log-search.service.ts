@@ -2,6 +2,7 @@ import { apiClient } from "@/api";
 
 export type SearchOperator = "eq" | "neq" | "contains" | "gt" | "gte" | "lt" | "lte" | "exists" | "not_exists";
 
+
 export interface SearchRule {
   id: string;
   field: string;
@@ -14,7 +15,7 @@ export interface SearchRule {
 
 export interface SearchModel {
   version: 1;
-  scope: { product_id: number; environment_id?: number };
+  scope: { product_id: number; environment_id?: number; project_id?: number; category_id?: number };
   time_range: { field: "@timestamp"; type: "relative"; value: string };
   root: {
     type: "group";
@@ -56,8 +57,18 @@ export const logSearchService = {
       per_page: perPage,
     };
 
+
+
+    if (model.scope.project_id) {
+      params.project_id = model.scope.project_id;
+    }
+
     if (model.scope.environment_id) {
       params.environment_id = model.scope.environment_id;
+    }
+
+    if (model.scope.category_id) {
+      params.category_id = model.scope.category_id;
     }
 
     if (model.time_range?.value && model.time_range.value !== "all") {
@@ -90,32 +101,23 @@ export const logSearchService = {
         params.trace_id = String(child.value);
       } else if (fieldStr.includes("request_id")) {
         params.request_id = String(child.value);
-      } else {
+      } else if (fieldStr.includes("status_code")) {
+        params.status_code = String(child.value);
+      } else if (fieldStr === "source_id" || fieldStr.endsWith(".source_id")) {
+        params.source_id = String(child.value);
+      } else if (fieldStr.includes("event_type") || fieldStr.includes("log_type")) {
+        params.log_type = String(child.value);
+      } else if (fieldStr.includes("category_id") || fieldStr === "category_id") {
+        params.category_id = String(child.value);
+      } else if (params.custom_field_path === undefined) {
         params.custom_field_path = child.field;
         params.custom_field_value = String(child.value);
       }
     }
-
-    try {
-      const response = await apiClient.get<Envelope<SearchRecord[]>>("/v1/logs", { params });
-      return {
-        records: response.data.data ?? [],
-        total: response.data.meta?.total ?? response.data.data?.length ?? 0,
-      };
-    } catch {
-      try {
-        const response = await apiClient.post<Envelope<SearchRecord[]>>("/v1/log-search/execute", model);
-        return {
-          records: response.data.data ?? [],
-          total: response.data.meta?.total ?? response.data.data?.length ?? 0,
-        };
-      } catch {
-        const response = await apiClient.get<Envelope<SearchRecord[]>>("/v1/logs");
-        return {
-          records: response.data.data ?? [],
-          total: response.data.meta?.total ?? response.data.data?.length ?? 0,
-        };
-      }
-    }
+    const response = await apiClient.get<Envelope<SearchRecord[]>>("/v1/logs", { params });
+    return {
+      records: response.data.data ?? [],
+      total: response.data.meta?.total ?? response.data.data?.length ?? 0,
+    };
   },
 };
