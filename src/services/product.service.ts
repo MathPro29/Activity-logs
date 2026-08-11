@@ -62,10 +62,27 @@ export interface CreateProductLogRouteInput {
   category_id?: number | null;
   priority?: number;
 }
+export type LogRoutingOperator =
+  | "equals"
+  | "not_equals"
+  | "starts_with"
+  | "ends_with"
+  | "contains"
+  | "in"
+  | "not_in"
+  | "regex"
+  | "range"
+  | "greater_than"
+  | "less_than"
+  | "greater_than_or_equal"
+  | "less_than_or_equal";
+
 export interface LogRoutingCondition {
   field: string;
-  operator: "equals" | "starts_with";
-  value: string;
+  operator: LogRoutingOperator;
+  value?: string;
+  min?: unknown;
+  max?: unknown;
 }
 export interface ProductLogRoutingRule {
   rule_id: number;

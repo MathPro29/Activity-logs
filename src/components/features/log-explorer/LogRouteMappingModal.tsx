@@ -340,7 +340,7 @@ export function LogRouteMappingModal({
         field: values.payload_field.trim(),
         operator: values.payload_operator || "equals",
         value: values.payload_value.trim(),
-      }); 
+      });
     }
 
     const priority =
