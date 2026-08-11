@@ -1,13 +1,14 @@
 import { memo, useMemo, useState } from "react";
-import { Button, Dropdown, Input, message } from "antd";
+import { Button, Input, message } from "antd";
 import {
   CopyOutlined,
   MoreOutlined,
   SearchOutlined,
+  FilterOutlined,
   StarFilled,
   StarOutlined,
 } from "@ant-design/icons";
-import { maskSensitive } from "@/features/log-explorer/log-utils";
+import { maskSensitive } from "@/utils/log-utils";
 
 interface JsonTreeProps {
   value: unknown;
@@ -53,39 +54,6 @@ const JsonNode = memo(function JsonNode({
   const match = Boolean(
     search && `${name} ${display}`.toLowerCase().includes(search.toLowerCase()),
   );
-  const items = [
-    {
-      key: "include",
-      label: "Add as filter",
-      onClick: () => onFilter?.(path, value, false),
-    },
-    {
-      key: "exclude",
-      label: "Exclude filter",
-      onClick: () => onFilter?.(path, value, true),
-    },
-    {
-      key: "favorite",
-      label: favorite ? "Remove favorite" : "Add favorite",
-      icon: favorite ? <StarFilled /> : <StarOutlined />,
-      disabled: favoriteBusy || isObject,
-      onClick: () => onFavorite?.(path, name, value),
-    },
-    {
-      key: "path",
-      label: "Copy JSON path",
-      onClick: () => void copy(path, "Path"),
-    },
-    {
-      key: "value",
-      label: "Copy value",
-      onClick: () =>
-        void copy(
-          typeof value === "string" ? value : JSON.stringify(value),
-          "Value",
-        ),
-    },
-  ];
   return (
     <div
       className={`json-node ${match ? "is-match" : ""}`}
@@ -117,6 +85,14 @@ const JsonNode = memo(function JsonNode({
             <span className={`json-value json-value--${typeof value}`}>
               {display}
             </span>
+            <Button
+              type="text"
+              size="small"
+              icon={<FilterOutlined />}
+              title="Add to filter"
+              onClick={() => onFilter?.(path, value, false)}
+              style={{ marginLeft: 8, color: '#1677ff' }}
+            />
           </>
         )}
         {isObject && (
@@ -126,14 +102,6 @@ const JsonNode = memo(function JsonNode({
               : `{${Object.keys(value as object).length}}`}
           </span>
         )}
-        <Dropdown menu={{ items }} trigger={["click"]}>
-          <Button
-            type="text"
-            size="small"
-            icon={<MoreOutlined />}
-            aria-label={`Actions for ${name}`}
-          />
-        </Dropdown>
       </div>
       {isObject &&
         visible &&
@@ -165,8 +133,9 @@ export function JsonTree({
   onFavorite,
 }: JsonTreeProps) {
   const [search, setSearch] = useState("");
-  const [expandedAll, setExpandedAll] =
-    useState<boolean | null>(initialExpandedAll);
+  const [expandedAll, setExpandedAll] = useState<boolean | null>(
+    initialExpandedAll,
+  );
   const masked = useMemo(() => maskSensitive(value), [value]);
   return (
     <div className="json-tree">
@@ -210,6 +179,3 @@ export function JsonTree({
     </div>
   );
 }
-
-
-

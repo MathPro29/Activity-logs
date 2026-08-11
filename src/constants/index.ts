@@ -11,7 +11,6 @@ export const ROUTES = {
   USER_DETAIL: '/users/:id',
   ROLES: '/roles',
   SETTINGS: '/settings',
-  LOGS_LIVE: '/logs-live',
   AUDIT_LOGS: '/audit-logs',
   PRODUCTS: '/products',
   CONNECTIONS: '/connections',
@@ -90,7 +89,6 @@ export const MENU_KEYS = {
   USERS: 'users',
   ROLES: 'roles',
   SETTINGS: 'settings',
-  LOGS_LIVE: 'logs-live',
   LOGS_EXPLORE: 'logs-explorer',
   AUDIT_LOGS: 'audit-logs',
   PRODUCTS: 'products',
@@ -124,6 +122,7 @@ export const API_ENDPOINTS = {
   },
   AUDIT_LOGS: {
     LIST: '/v1/audit-logs',
+    ACTIVITIES: '/v1/audit-logs/activities',
     DETAIL: (auditId: string) => `/v1/audit-logs/${auditId}`,
   },
   LOGS_EXPLORE: {
@@ -165,9 +164,9 @@ export const PAGINATION = {
 
 // ===== Status Labels =====
 export const STATUS_LABELS: Record<string, string> = {
-  active: 'เน€เธยเน€เธยเน€เธยเน€เธยเน€เธเธ’เน€เธย',
-  inactive: 'เน€เธยเน€เธเธเน€เธยเน€เธยเน€เธยเน€เธยเน€เธยเน€เธเธ’เน€เธย',
-  pending: 'เน€เธเธเน€เธเธเน€เธโ€เน€เธเธ“เน€เธโฌเน€เธยเน€เธเธ”เน€เธยเน€เธยเน€เธเธ’เน€เธเธ',
+  active: 'ใช้งานอยู่',
+  inactive: 'ไม่ใช้งาน',
+  pending: 'รอดำเนินการ',
 };
 
 // ===== Status Colors =====

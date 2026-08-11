@@ -5,18 +5,22 @@
 
 /* ===== Custom Theme Variables ===== */
 :root {
-  /* Primary Purple Scale */
-  --color-primary: #6647f0;
-  --color-sidebar-bg: #100446;
-  --color-sidebar-hover: #1c0b68;
-  --color-sidebar-active: #2a158a;
-  --color-purple-500: #3c22ac;
-  --color-purple-400: #4f33ce;
-  --color-purple-300: #7b68ee;
-  --color-purple-250: #8d74ff;
-  --color-purple-200: #ae9cff;
-  --color-purple-100: #cfc4ff;
-  --color-purple-50: #f0edff;
+  /* Omnilogs Primary Brand Scale */
+  --color-primary: #1f8457;
+  --color-sidebar-bg: #212121;
+  --color-sidebar-hover: #2d2d2d;
+  --color-sidebar-active: #3a3a3a;
+  --color-accent: #d9cab3;
+  --color-bg-light: #f6f6f6;
+
+  /* Theme Tint Scale */
+  --color-purple-500: #1f8457;
+  --color-purple-400: #1f8457;
+  --color-purple-300: #d9cab3;
+  --color-purple-250: #d9cab3;
+  --color-purple-200: #d9cab3;
+  --color-purple-100: #d9cab3;
+  --color-purple-50: #f6f6f6;
 
   /* Status Colors */
   --color-error: #ff3d89;
@@ -59,7 +63,7 @@ body {
     Arial,
     sans-serif;
   color: var(--color-text-primary);
-  background-color: #f5f5f5;
+  background-color: #f6f6f6;
   line-height: 1.5715;
 }
 
@@ -136,7 +140,7 @@ body {
 .admin-content {
   padding: 24px;
   min-height: calc(100vh - var(--header-height));
-  background: #f5f5f5;
+  background: #f6f6f6;
 }
 
 /* ===== Card Styles ===== */
@@ -153,7 +157,7 @@ body {
 
 .stat-card:hover {
   box-shadow:
-    0 4px 12px rgba(102, 71, 240, 0.1),
+    0 4px 12px rgba(109, 152, 134, 0.1),
     0 2px 4px rgba(0, 0, 0, 0.06);
   transform: translateY(-1px);
 }
@@ -176,18 +180,22 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(
-    135deg,
-    var(--color-sidebar-bg) 0%,
-    var(--color-primary) 100%
-  );
+  background-color: #09090b;
+  background-image:
+    radial-gradient(at 50% 0%, rgba(255, 255, 255, 0.08) 0px, transparent 50%),
+    radial-gradient(circle at 50% 100%, rgba(24, 24, 27, 0.95) 0%, #09090b 100%);
+  padding: 1.5rem;
 }
 
 .login-card {
   width: 100%;
-  max-width: 420px;
-  border-radius: 16px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  max-width: 440px;
+  border-radius: 20px !important;
+  background: #ffffff !important;
+  border: 1px solid #e4e4e7 !important;
+  box-shadow:
+    0 25px 50px -12px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(0, 0, 0, 0.05) !important;
   overflow: hidden;
 }
 

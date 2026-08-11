@@ -1,2 +1,1 @@
-export { LogsConnectionsPage as Connections } from '@/features/logs-connections/LogsConnectionsPage';
-
+export { LogsConnectionsPage as Connections } from "@/pages/LogsConnectionsPage";

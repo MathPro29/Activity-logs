@@ -1,4 +1,4 @@
-import { Button, Tag } from "antd";
+import { Button} from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 
 interface ProductManagementHeaderProps {
@@ -11,11 +11,9 @@ export function ProductManagementHeader(props: ProductManagementHeaderProps) {
   return (
     <header className="product-management-header">
       <div>
-        <div className="product-scope-badge">
-          <span>Product management</span>
-          <Tag>{props.roleLabel}</Tag>
-        </div>
-        <h1>Products</h1>
+        <h1 className="text-xl font-bold">
+          Products Management - จัดการผลิตภัณฑ์
+        </h1>
       </div>
       {props.canCreate && (
         <Button type="primary" icon={<PlusOutlined />} onClick={props.onCreate}>

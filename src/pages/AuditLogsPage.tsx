@@ -7,6 +7,7 @@ import dayjs, { type Dayjs } from "dayjs";
 import {
   auditService,
   userService,
+  productService,
   type AuditLog,
   type AuditLogFilters,
 } from "@/services";
@@ -48,6 +49,7 @@ export function AuditLogsPage() {
   const [pageSize, setPageSize] = useState(20);
   const [keywordInput, setKeywordInput] = useState("");
   const [keyword, setKeyword] = useState("");
+  const [productId, setProductId] = useState<number>();
   const [action, setAction] = useState<string>();
   const [resourceType, setResourceType] = useState<string>();
   const [result, setResult] = useState<string>();
@@ -61,18 +63,38 @@ export function AuditLogsPage() {
       page,
       per_page: pageSize,
       keyword: keyword || undefined,
+      product_id: productId,
       action,
       resource_type: resourceType,
       result,
       date_from: dateRange?.[0]?.toISOString(),
       date_to: dateRange?.[1]?.toISOString(),
     }),
-    [page, pageSize, keyword, action, resourceType, result, dateRange],
+    [
+      page,
+      pageSize,
+      keyword,
+      productId,
+      action,
+      resourceType,
+      result,
+      dateRange,
+    ],
   );
 
   const audits = useQuery({
     queryKey: ["audit-logs", filters],
     queryFn: () => auditService.list(filters),
+  });
+
+  const productsQuery = useQuery({
+    queryKey: ["products", "audit-filter"],
+    queryFn: productService.listOptions,
+  });
+
+  const activitiesQuery = useQuery({
+    queryKey: ["audit-activities", productId],
+    queryFn: () => auditService.listActivities(productId),
   });
 
   const usersQuery = useQuery({
@@ -88,6 +110,7 @@ export function AuditLogsPage() {
   const resetFilters = () => {
     setKeywordInput("");
     setKeyword("");
+    setProductId(undefined);
     setAction(undefined);
     setResourceType(undefined);
     setResult(undefined);
@@ -120,11 +143,18 @@ export function AuditLogsPage() {
             <AuditOutlined />
           </span>
           <div>
-            <Text strong>{readableAction(value)}</Text>
+            <Text
+              strong
+              onClick={() => setSelectedAuditId(record.audit_id)}
+              style={{ cursor: "pointer" }}
+            >
+              {readableAction(value)}
+            </Text>
             <br />
             <Text type="secondary" className="audit-resource">
               {record.resource_type}
               {record.resource_id ? ` · ${record.resource_id}` : ""}
+              {record.product_id ? ` · Product #${record.product_id}` : ""}
             </Text>
           </div>
         </Space>
@@ -205,7 +235,7 @@ export function AuditLogsPage() {
         <div>
           <Space size={10}>
             <Title level={2} className="audit-title">
-              Audit Logs
+              Audit Logs - การกระทำของผู้ใช้
             </Title>
           </Space>
           <br />
@@ -217,6 +247,10 @@ export function AuditLogsPage() {
         keywordInput={keywordInput}
         setKeywordInput={setKeywordInput}
         setKeyword={setKeyword}
+        products={productsQuery.data ?? []}
+        productId={productId}
+        setProductId={setProductId}
+        activityOptions={activitiesQuery.data ?? []}
         action={action}
         setAction={setAction}
         resourceType={resourceType}

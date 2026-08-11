@@ -50,14 +50,8 @@ export default function ForgotPassword() {
   return (
     <Card className="login-card" bordered={false}>
       <div className="text-center pt-4 pb-2">
-        <div
-          className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4"
-          style={{
-            background:
-              "linear-gradient(135deg, var(--color-primary), var(--color-purple-250))",
-          }}
-        >
-          <LockClosedIcon className="w-8 h-8 text-white" />
+        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-3 bg-[#212121] text-[#1F8457] shadow-md border border-[#3a3a3a]">
+          <LockClosedIcon className="w-7 h-7 stroke-[1.75]" />
         </div>
         <Title level={3}>
           {step === 0 ? "Forgot Password" : "Set New Password"}

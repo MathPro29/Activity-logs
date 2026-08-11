@@ -3,29 +3,17 @@ import { ArrowLeftOutlined } from "@ant-design/icons";
 import { PageTransition } from "@/components";
 import { GeneratedSecretDialog } from "@/components/features/logs-connections/GeneratedSecretDialog";
 import { ProductDetailsDrawer } from "@/components/features/product-management/ProductDetailsDrawer";
+import { ProductEditModal } from "@/components/features/product-management/ProductEditModal";
 import { ProductManagementHeader } from "@/components/features/product-management/ProductManagementHeader";
 import { ProductManagementSummary } from "@/components/features/product-management/ProductManagementSummary";
 import { ProductManagementTable } from "@/components/features/product-management/ProductManagementTable";
-import { ProductSetupWizard } from "@/features/product-setup/ProductSetupWizard";
-import { useProductManagement } from "@/features/product-management/hooks/useProductManagement";
+import { ProductSetupWizard } from "@/components/features/product-setup/ProductSetupWizard";
+import { useProductManagement } from "@/hooks/useProductManagement";
 import "@/styles/pages/product-management.css";
 
-const demoProduct = {
-  id: 0,
-  name: "Savety App Demo",
-  product_code: "SAVETY_APP_DEMO",
-  description: "Demo preview using the connected product hierarchy log samples.",
-  setup_status: "ACTIVE",
-  is_active: true,
-  membership_role: "Demo",
-  is_owner: false,
-  product_environments: [
-    { environment_id: 0, environment_code: "DEV", environment_name: "Development", is_active: true },
-  ],
-};
 export function ProductCreatePage() {
   const management = useProductManagement();
-  const displayProducts = management.products.length > 0 ? management.products : [demoProduct];
+  const displayProducts = management.products;
 
   if (management.setupOpen) {
     return (
@@ -61,9 +49,15 @@ export function ProductCreatePage() {
           isFetching={management.query.isFetching}
           isError={management.query.isError}
           isPlatformAdmin={management.isPlatformAdmin}
+          selectedRowKeys={management.selectedRowKeys}
+          isDeleting={management.isDeleting}
           onSearchChange={management.setSearch}
           onRefresh={() => void management.query.refetch()}
           onOpen={management.openProduct}
+          onEdit={management.openEditProduct}
+          onSelectChange={management.setSelectedRowKeys}
+          onDeleteProduct={management.deleteProduct}
+          onBulkDeleteProducts={management.bulkDeleteProducts}
         />
         <ProductDetailsDrawer
           open={management.productDrawerOpen}
@@ -72,6 +66,8 @@ export function ProductCreatePage() {
           onClose={management.closeProduct}
           onAfterOpenChange={management.afterProductDrawerChange}
           onContinueSetup={management.continueSetup}
+          onEdit={management.openEditProduct}
+          onDeleteProduct={management.deleteProduct}
           onGenerated={management.handleGenerated}
         />
         <GeneratedSecretDialog
@@ -79,6 +75,12 @@ export function ProductCreatePage() {
           product={management.visibleSecret?.product}
           environment={management.visibleSecret?.environment}
           onClose={management.closeSecret}
+        />
+        <ProductEditModal
+          open={management.editModalOpen}
+          product={management.editingProduct}
+          onClose={management.closeEditProduct}
+          onSuccess={management.handleEditSuccess}
         />
       </main>
     </PageTransition>

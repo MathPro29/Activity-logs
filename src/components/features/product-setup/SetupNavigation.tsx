@@ -51,6 +51,7 @@ export function SetupNavigation({
             onClick={onSaveDraft}
             loading={isSubmitting}
             className="border-zinc-300 hover:border-zinc-900"
+            disabled
           >
             Save Draft
           </Button>

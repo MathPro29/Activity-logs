@@ -1,16 +1,21 @@
 import { Button, Card as AntCard, Col, Flex, Input, Row, Select } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 import { DatePicker, type DateRange } from "@/components";
+import type { ProductOption } from "@/services/product.service";
 
 export type { DateRange };
 
 export interface FilterCardProps {
   keywordInput: string;
+  products: ProductOption[];
+  productId?: number;
+  activityOptions: string[];
   action?: string;
   resourceType?: string;
   result?: string;
   dateRange: DateRange;
   setKeywordInput: (value: string) => void;
+  setProductId: (value?: number) => void;
   setKeyword: (value: string) => void;
   setAction: (value?: string) => void;
   setResourceType: (value?: string) => void;
@@ -29,6 +34,7 @@ function readableAction(action: string) {
 
 const AuditLogFiltersCard = ({
   keywordInput,
+  activityOptions,
   action,
   resourceType,
   result,
@@ -58,7 +64,7 @@ const AuditLogFiltersCard = ({
             }}
           />
         </Col>
-        <Col xs={12} sm={8} md={6} lg={3}>
+        <Col xs={12} sm={8} md={6} lg={4}>
           <Select
             allowClear
             showSearch
@@ -68,25 +74,10 @@ const AuditLogFiltersCard = ({
               setAction(value);
               setPage(1);
             }}
-            onSearch={(value) => {
-              if (value && !["CREATE", "UPDATE", "DELETE", "READ", "LOGIN", "LOGOUT"].includes(value)) {
-                setAction(value);
-                setPage(1);
-              }
-            }}
-            options={[
-              { value: "CREATE", label: "Create" },
-              { value: "UPDATE", label: "Update" },
-              { value: "DELETE", label: "Delete" },
-              { value: "READ", label: "Read" },
-              { value: "LOGIN", label: "Login" },
-              { value: "LOGOUT", label: "Logout" },
-              { value: "AUTH.LOGIN.CREATE", label: "Auth Login Create" },
-              { value: "AUTH.LOGOUT.CREATE", label: "Auth Logout Create" },
-              { value: "PRODUCTS.CREATE", label: "Products Create" },
-              { value: "PRODUCTS.UPDATE", label: "Products Update" },
-              { value: "PROJECTS.CREATE", label: "Projects Create" },
-            ]}
+            options={activityOptions.map((value) => ({
+              value,
+              label: readableAction(value),
+            }))}
           />
         </Col>
         <Col xs={12} sm={8} md={6} lg={3}>

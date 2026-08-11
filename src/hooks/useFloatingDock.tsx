@@ -87,8 +87,13 @@ export function useFloatingDock(
       { type: "divider" },
       {
         key: "logout",
-        icon: <LogOut size={16} className="text-red-500" />,
-        label: "Log out",
+        icon: (
+          <LogOut
+            size={16}
+            className="text-red-500 transition-colors duration-300 [.ant-dropdown-menu-item:hover_&]:text-white [.ant-dropdown-menu-item-danger:hover_&]:text-white"
+          />
+        ),
+        label: <span className="transition-colors duration-300">Log out</span>,
         danger: true,
         onClick: handleLogout,
       },
@@ -125,6 +130,7 @@ export function useFloatingDock(
     currentUser,
     userMenuItems,
     closeDock,
+    openDock,
     toggleDock,
     handleNavigate,
     navigateTo,

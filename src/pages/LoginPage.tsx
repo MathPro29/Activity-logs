@@ -12,7 +12,7 @@ import { authService } from "@/services";
 import { useAuthStore } from "@/store";
 import { ROUTES } from "@/constants";
 
-const { Title, Text, Paragraph } = Typography;
+const { Title, Text } = Typography;
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -26,7 +26,7 @@ export function LoginPage() {
     ROUTES.DASHBOARD;
 
   const handleSubmit = async (values: LoginFormData) => {
-    // Validate ด้วย Zod
+    // Validateด้วย Zod
     const result = loginSchema.safeParse(values);
     if (!result.success) {
       const errors = result.error.issues;
@@ -53,35 +53,34 @@ export function LoginPage() {
   return (
     <Card className="login-card" bordered={false}>
       {/* Header */}
-      <div className="text-center pt-4 pb-2">
+      <div className="text-center pt-2 pb-1">
         <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
+          initial={{ scale: 0.85, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.1, duration: 0.4 }}
+          transition={{ delay: 0.05, duration: 0.35 }}
         >
-          <div
-            className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4"
-            style={{
-              background:
-                "linear-gradient(135deg, var(--color-primary), var(--color-purple-250))",
-            }}
-          >
-            <LockClosedIcon className="w-8 h-8 text-white" />
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-3 bg-[#212121] text-[#1F8457] shadow-md border border-[#3a3a3a]">
+            <LockClosedIcon className="w-7 h-7 stroke-[1.75]" />
           </div>
         </motion.div>
-        <Title level={3} style={{ marginBottom: 4 }}>
+        <Title
+          level={3}
+          className="!text-zinc-900 !font-bold !tracking-tight !mb-0.5"
+        >
           เข้าสู่ระบบ
         </Title>
-        <Text type="secondary">HR Admin Panel</Text>
+        <Text className="text-xs uppercase tracking-widest text-zinc-500 font-semibold">
+          Omnilogs Admin Panel
+        </Text>
       </div>
 
-      <Divider />
+      <Divider className="!my-4 !border-zinc-100" />
 
       {/* Form */}
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2, duration: 0.3 }}
+        transition={{ delay: 0.15, duration: 0.3 }}
       >
         <Form
           form={form}
@@ -89,69 +88,99 @@ export function LoginPage() {
           onFinish={handleSubmit}
           autoComplete="off"
           size="large"
+          requiredMark={false}
         >
           <Form.Item
             name="username"
-            label="ชื่อผู้ใช้"
+            label={
+              <span className="text-zinc-700 font-medium text-xs uppercase tracking-wider">
+                ชื่อผู้ใช้ / อีเมล
+              </span>
+            }
             rules={[{ required: true, message: "กรุณากรอกชื่อผู้ใช้" }]}
+            className="mb-4"
           >
             <Input
-              prefix={<UserIcon className="w-4 h-4 text-gray-400" />}
+              prefix={<UserIcon className="w-4 h-4 text-zinc-400 mr-1" />}
               placeholder="กรอกชื่อผู้ใช้"
+              className="!rounded-xl !border-zinc-200 hover:!border-zinc-400 focus:!border-zinc-950 !h-11"
             />
           </Form.Item>
 
           <Form.Item
             name="password"
-            label="รหัสผ่าน"
+            label={
+              <span className="text-zinc-700 font-medium text-xs uppercase tracking-wider">
+                รหัสผ่าน
+              </span>
+            }
             rules={[{ required: true, message: "กรุณากรอกรหัสผ่าน" }]}
+            className="mb-4"
           >
             <Input.Password
-              prefix={<LockClosedIcon className="w-4 h-4 text-gray-400" />}
+              prefix={<LockClosedIcon className="w-4 h-4 text-zinc-400 mr-1" />}
               placeholder="กรอกรหัสผ่าน"
+              className="!rounded-xl !border-zinc-200 hover:!border-zinc-400 focus:!border-zinc-950 !h-11"
             />
           </Form.Item>
 
-          <Form.Item className="mb-2">
+          <Form.Item className="mb-3 mt-5">
             <Button
               type="primary"
               htmlType="submit"
               loading={loading}
               block
-              style={{
-                height: 48,
-                fontSize: "1rem",
-                fontWeight: 600,
-                borderRadius: 10,
-              }}
+              className="!bg-zinc-950 hover:!bg-zinc-800 active:!bg-black !text-white !border-zinc-950 !h-12 !text-sm !font-semibold !rounded-xl transition-all shadow-sm flex items-center justify-center gap-2"
             >
-              <span className="flex items-center justify-center gap-2">
-                เข้าสู่ระบบ
-                <ArrowRightIcon className="w-4 h-4" />
-              </span>
+              <span>เข้าสู่ระบบ</span>
+              <ArrowRightIcon className="w-4 h-4 stroke-[2]" />
             </Button>
           </Form.Item>
-          <div className="flex items-center justify-between text-sm">
-            <a href={ROUTES.FORGOT_PASSWORD}>ลืมรหัสผ่าน?</a>
-            <a href={ROUTES.REGISTER} className="font-medium">
+
+          <div className="flex items-center justify-between text-xs pt-1">
+            <a
+              href={ROUTES.FORGOT_PASSWORD}
+              className="text-zinc-500 hover:text-zinc-900 transition-colors font-medium"
+            >
+              ลืมรหัสผ่าน?
+            </a>
+            <a
+              href={ROUTES.REGISTER}
+              className="text-zinc-950 hover:text-black font-semibold transition-colors hover:underline"
+            >
               สมัครสมาชิก
             </a>
           </div>
         </Form>
 
         {/* Demo credentials */}
-        <div
-          className="mt-4 p-3 rounded-lg text-center"
-          style={{ background: "var(--color-purple-50)" }}
-        >
-          <Paragraph
-            className="mb-0 text-xs"
-            style={{ color: "var(--color-text-secondary)" }}
-          >
-            ทดสอบเข้าสู่ระบบ: <br />
-            Email : godmode@godmail.com <br />
-            Password : OhMyGod999@!
-          </Paragraph>
+        <div className="mt-5 p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/80 text-left">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+              Demo Credentials
+            </span>
+            <span className="text-[10px] bg-zinc-200 text-zinc-700 font-semibold px-2 py-0.5 rounded-md">
+              Testing
+            </span>
+          </div>
+          <div className="space-y-1 text-xs font-mono">
+            <div className="flex justify-between items-center text-zinc-600">
+              <span className="text-zinc-400 font-sans text-[11px]">
+                Email:
+              </span>
+              <span className="font-semibold text-zinc-900 select-all">
+                godmode@godmail.com
+              </span>
+            </div>
+            <div className="flex justify-between items-center text-zinc-600">
+              <span className="text-zinc-400 font-sans text-[11px]">
+                Password:
+              </span>
+              <span className="font-semibold text-zinc-900 select-all">
+                OhMyGod999@!
+              </span>
+            </div>
+          </div>
         </div>
       </motion.div>
     </Card>

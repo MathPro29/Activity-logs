@@ -1,8 +1,9 @@
+import { useEffect, useRef } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { SearchPanel } from "./SearchPanel";
 import { LogList } from "./LogList";
 import { RawLogInspector } from "./RawLogInspector";
-import type { LogExplorerController } from "@/features/log-explorer/hooks/useLogExplorerController";
+import type { LogExplorerController } from "@/hooks/log-explorer/useLogExplorerController";
 
 function startInspectorResize(
   event: ReactPointerEvent<HTMLDivElement>,
@@ -10,11 +11,18 @@ function startInspectorResize(
 ) {
   const startX = event.clientX;
   const startWidth = controller.explorer.inspectorWidth;
-  const move = (moveEvent: PointerEvent) =>
-    controller.explorer.setInspectorWidth(
-      Math.max(360, Math.min(760, startWidth + startX - moveEvent.clientX)),
-    );
+  let frameId: number | null = null;
+  const move = (moveEvent: PointerEvent) => {
+    if (frameId !== null) return;
+    frameId = requestAnimationFrame(() => {
+      frameId = null;
+      controller.explorer.setInspectorWidth(
+        Math.max(360, Math.min(760, startWidth + startX - moveEvent.clientX)),
+      );
+    });
+  };
   const stop = () => {
+    if (frameId !== null) cancelAnimationFrame(frameId);
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", stop);
   };
@@ -28,6 +36,39 @@ export function LogExplorerWorkspace({
   controller: LogExplorerController;
 }) {
   const { explorer } = controller;
+  const inspectorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!explorer.inspectorOpen || explorer.inspectorFullscreen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Element | null;
+      if (!target) return;
+
+      if (!document.body.contains(target)) return;
+      if (inspectorRef.current?.contains(target)) return;
+      if (target.closest(".log-row")) return;
+      if (
+        target.closest(
+          ".ant-popover, .ant-select-dropdown, .ant-picker-dropdown, .ant-modal-root, .ant-tooltip, .ant-dropdown, .ant-dropdown-menu, .ant-dropdown-trigger, [class*='ant-dropdown'], .ant-typography, .ant-typography-ellipsis, .ant-message, .ant-notification",
+        )
+      ) {
+        return;
+      }
+
+      explorer.setInspectorOpen(false);
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [
+    explorer.inspectorOpen,
+    explorer.inspectorFullscreen,
+    explorer.setInspectorOpen,
+  ]);
+
   return (
     <div
       className={`log-explorer-shell ${!explorer.filtersOpen ? "filters-collapsed" : ""} ${!explorer.inspectorOpen ? "inspector-collapsed" : ""}`}
@@ -37,7 +78,7 @@ export function LogExplorerWorkspace({
         } as CSSProperties
       }
     >
-      {explorer.filtersOpen && (
+      <div className="log-search-panel-wrapper">
         <SearchPanel
           query={controller.query}
           productId={controller.selectedProductId}
@@ -65,7 +106,7 @@ export function LogExplorerWorkspace({
           onSearch={controller.applyFilters}
           onClear={controller.clearFilters}
         />
-      )}
+      </div>
       <LogList
         records={controller.records}
         total={controller.total}
@@ -77,33 +118,45 @@ export function LogExplorerWorkspace({
         columns={explorer.columns}
         favorites={controller.favoriteFields}
         onFavoriteReorder={controller.reorderFavoriteFields}
-        onSelect={explorer.select}
+        onSelect={(id) => {
+          explorer.select(id);
+          explorer.setInspectorOpen(true);
+          explorer.setInspectorFullscreen(false);
+        }}
         onToggle={explorer.toggleSelected}
         onColumnsChange={explorer.setColumns}
         onLoadMore={controller.loadMore}
         onOpen={() => {
           explorer.setInspectorOpen(true);
+          explorer.setInspectorFullscreen(false);
           explorer.setInspectorFullscreen(true);
         }}
       />
-      {explorer.inspectorOpen && (
-        <div className="log-inspector-wrap">
-          <div
-            className="log-inspector-resizer"
-            role="separator"
-            aria-orientation="vertical"
-            onPointerDown={(event) => startInspectorResize(event, controller)}
-          />
-          <RawLogInspector
-            record={controller.selectedRecord}
-            productId={controller.selectedProductId}
-            fullscreen={explorer.inspectorFullscreen}
-            onFullscreen={explorer.setInspectorFullscreen}
-            onClose={() => explorer.setInspectorOpen(false)}
-            onAddRule={controller.addRule}
-          />
-        </div>
+      {explorer.inspectorOpen && !explorer.inspectorFullscreen && (
+        <div
+          className="log-inspector-backdrop"
+          onClick={() => explorer.setInspectorOpen(false)}
+          aria-hidden="true"
+        />
       )}
+      <div className={`log-inspector-wrap ${explorer.inspectorFullscreen ? "is-fullscreen-wrap" : ""} ${!controller.selectedRecord ? "is-empty-wrap" : ""}`} ref={inspectorRef}>
+        <div
+          className="log-inspector-resizer"
+          role="separator"
+          aria-orientation="vertical"
+          onPointerDown={(event) => startInspectorResize(event, controller)}
+        />
+        <RawLogInspector
+          record={controller.selectedRecord}
+          productId={controller.selectedProductId}
+          fullscreen={explorer.inspectorFullscreen}
+          onFullscreen={explorer.setInspectorFullscreen}
+          onClose={() => explorer.setInspectorOpen(false)}
+          onAddRule={controller.addRule}
+        />
+      </div>
     </div>
   );
 }
+
+

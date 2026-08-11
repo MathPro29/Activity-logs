@@ -1,13 +1,60 @@
 import { useQuery } from "@tanstack/react-query";
-import { Form, Input, Switch, Select, Alert, Card, Tag } from "antd";
+import { Form, Input, Switch, Select, Alert, Card, Tag, Button } from "antd";
 import {
   CheckCircleOutlined,
   InfoCircleOutlined,
   UserOutlined,
+  PlusOutlined,
+  CheckOutlined,
 } from "@ant-design/icons";
-import { toCode } from "@/features/product-setup/utils/hierarchyValidator";
 import { userService } from "@/services/user.service";
 import type { User } from "@/types";
+import type { EnvironmentInfo } from "@/types/productSetup.types";
+
+const PRESET_ENVIRONMENTS: EnvironmentInfo[] = [
+  {
+    environment_code: "DEV",
+    environment_name: "Development",
+    environment_type: "DEVELOPMENT",
+    is_default: false,
+    is_active: true,
+  },
+  {
+    environment_code: "PROD",
+    environment_name: "Production",
+    environment_type: "PRODUCTION",
+    is_default: false,
+    is_active: true,
+  },
+  {
+    environment_code: "UAT",
+    environment_name: "UAT",
+    environment_type: "UAT",
+    is_default: false,
+    is_active: true,
+  },
+  {
+    environment_code: "STAGING",
+    environment_name: "Staging",
+    environment_type: "STAGING",
+    is_default: false,
+    is_active: true,
+  },
+  {
+    environment_code: "QA",
+    environment_name: "QA",
+    environment_type: "QA",
+    is_default: false,
+    is_active: true,
+  },
+  {
+    environment_code: "TEST",
+    environment_name: "Testing",
+    environment_type: "TEST",
+    is_default: false,
+    is_active: true,
+  },
+];
 
 interface ProductInformationValues {
   product_name: string;
@@ -15,6 +62,7 @@ interface ProductInformationValues {
   description: string;
   owner_id?: number;
   is_active: boolean;
+  environments: EnvironmentInfo[];
 }
 
 interface ProductInformationStepProps {
@@ -24,6 +72,7 @@ interface ProductInformationStepProps {
     description: string;
     owner_id?: number;
     is_active: boolean;
+    environments: EnvironmentInfo[];
   };
   onChange: (values: {
     product_name: string;
@@ -31,8 +80,11 @@ interface ProductInformationStepProps {
     description: string;
     owner_id?: number;
     is_active: boolean;
+    environments: EnvironmentInfo[];
   }) => void;
   isCreated?: boolean;
+  productNameError?: string;
+  onProductNameBlur?: () => void;
   navigation?: React.ReactNode;
 }
 
@@ -40,9 +92,16 @@ export function ProductInformationStep({
   initialValues,
   onChange,
   isCreated = false,
+  productNameError,
+  onProductNameBlur,
   navigation,
 }: ProductInformationStepProps) {
   const [form] = Form.useForm<ProductInformationValues>();
+  const watchedEnvs = Form.useWatch("environments", form) || [];
+  const selectedCodes = (watchedEnvs as EnvironmentInfo[]).map(
+    (e) => e.environment_code,
+  );
+
   const usersQuery = useQuery({
     queryKey: ["users", "product-owner-options"],
     queryFn: () => userService.getUsers({ page: 1, pageSize: 50 }),
@@ -55,26 +114,42 @@ export function ProductInformationStep({
     _changedValues: Partial<ProductInformationValues>,
     allValues: ProductInformationValues,
   ) => {
+
     onChange({
       product_name: allValues.product_name || "",
       product_code: allValues.product_code || "",
       description: allValues.description || "",
       owner_id: allValues.owner_id,
       is_active: allValues.is_active ?? true,
+      environments: allValues.environments || [],
     });
   };
 
-  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    {
-      const generated = toCode(val);
-      form.setFieldsValue({ product_code: generated });
-      onChange({
-        ...form.getFieldsValue(),
-        product_name: val,
-        product_code: generated,
-      });
+  const handleTogglePresetEnv = (preset: EnvironmentInfo) => {
+    const currentValues = form.getFieldsValue();
+    const currentEnvs = currentValues.environments || [];
+    const exists = currentEnvs.some(
+      (e) => e.environment_code === preset.environment_code,
+    );
+
+    let updatedEnvs: EnvironmentInfo[];
+    if (exists) {
+      updatedEnvs = currentEnvs.filter(
+        (e) => e.environment_code !== preset.environment_code,
+      );
+    } else {
+      updatedEnvs = [...currentEnvs, preset];
     }
+
+    form.setFieldsValue({ environments: updatedEnvs });
+    onChange({
+      product_name: currentValues.product_name || "",
+      product_code: currentValues.product_code || "",
+      description: currentValues.description || "",
+      owner_id: currentValues.owner_id,
+      is_active: currentValues.is_active ?? true,
+      environments: updatedEnvs,
+    });
   };
 
   return (
@@ -119,10 +194,11 @@ export function ProductInformationStep({
           layout="vertical"
           initialValues={{
             product_name: initialValues.product_name,
-            product_code: initialValues.product_code,
+            product_code: initialValues.product_code || "",
             description: initialValues.description,
             owner_id: initialValues.owner_id,
             is_active: initialValues.is_active ?? true,
+            environments: initialValues.environments,
           }}
           onValuesChange={handleValuesChange}
           requiredMark={false}
@@ -136,43 +212,70 @@ export function ProductInformationStep({
                 </span>
               }
               rules={[{ required: true, message: "Please enter product name" }]}
+              validateStatus={productNameError ? "error" : undefined}
+              help={productNameError}
             >
               <Input
                 placeholder="Enter product name"
-                onChange={handleNameChange}
                 size="large"
                 className="rounded-md"
+                onBlur={onProductNameBlur}
               />
             </Form.Item>
 
-            {/* <Form.Item
-              name="product_code"
+            <Form.Item
+              name="environments"
               label={
-                <div className="flex items-center justify-between w-full">
+                <div className="flex items-center gap-2">
                   <span className="font-medium text-zinc-700">
-                    Product Code <span className="text-red-500">*</span>
-                  </span>
-                  <span className="text-xs text-zinc-400 font-normal">
-                    Auto-generated
+                    Environments <span className="text-red-500">*</span>
                   </span>
                 </div>
               }
               rules={[
-                { required: true, message: "Please enter product code" },
                 {
-                  pattern: /^[A-Z0-9_]+$/,
-                  message:
-                    "Code must contain uppercase letters, numbers, and underscores",
+                  required: true,
+                  validator: (_, value: EnvironmentInfo[]) => {
+                    if (Array.isArray(value) && value.length > 0) {
+                      return Promise.resolve();
+                    }
+                    return Promise.reject(
+                      new Error("Please select at least one environment"),
+                    );
+                  },
                 },
               ]}
             >
-              <Input
-                placeholder="Auto generated code"
-                disabled
-                size="large"
-                className="font-mono uppercase rounded-md"
-              />
-            </Form.Item> */}
+              <div className="space-y-3">
+                <div>
+                  <span className="text-xs text-zinc-500 font-medium block mb-1.5">
+                    Quick Select Presets (ปุ่มเลือก ENV):
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {PRESET_ENVIRONMENTS.map((preset) => {
+                      const isSelected = selectedCodes.includes(
+                        preset.environment_code,
+                      );
+                      return (
+                        <Button
+                          key={preset.environment_code}
+                          size="small"
+                          type={isSelected ? "primary" : "default"}
+                          ghost={isSelected}
+                          icon={
+                            isSelected ? <CheckOutlined /> : <PlusOutlined />
+                          }
+                          onClick={() => handleTogglePresetEnv(preset)}
+                          className="font-mono text-xs rounded-md flex items-center"
+                        >
+                          {preset.environment_code} ({preset.environment_name})
+                        </Button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </Form.Item>
           </div>
 
           <Form.Item

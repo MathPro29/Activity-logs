@@ -1,4 +1,4 @@
-import { VisualLogSearchBuilder } from "@/features/log-explorer/VisualLogSearchBuilder";
+import { VisualLogSearchBuilder } from "@/components/features/log-explorer/VisualLogSearchBuilder";
 
 export function LogsExplorePage() {
   return <VisualLogSearchBuilder />;

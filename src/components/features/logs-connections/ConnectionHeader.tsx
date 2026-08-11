@@ -1,7 +1,7 @@
 import { Button, Input, Select } from "antd";
 import { PlusOutlined, SearchOutlined } from "@ant-design/icons";
 import type { ProductOption } from "@/services/product.service";
-import type { ProductEnvironment } from "@/features/logs-connections/types/apiKey.types";
+import type { ProductEnvironment } from "@/types/apiKey.types";
 interface Props {
   products: ProductOption[];
   environments: ProductEnvironment[];

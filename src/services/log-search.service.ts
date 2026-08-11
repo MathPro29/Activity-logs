@@ -38,7 +38,17 @@ export interface SearchRecord {
   "@timestamp"?: string;
   timestamp?: string;
   level?: string;
-  service?: string;
+  service?: string;  project_id?: number; source_project_id?: number;
+  product_id?: number;
+  environment_id?: number;
+  method?: string;
+  path?: string;
+  route_pattern?: string;
+  category_id?: number;
+  feature_path_ids?: string;
+  feature_full_path?: string;
+  routing_status?: string;
+  routing_method?: string;
   message?: string;
   payload?: Record<string, unknown>;
   [key: string]: unknown;
@@ -51,70 +61,14 @@ interface Envelope<T> {
 
 export const logSearchService = {
   execute: async (model: SearchModel, page = 1, perPage = 20) => {
-    const params: Record<string, unknown> = {
-      product_id: model.scope.product_id,
-      page,
-      per_page: perPage,
+    // Inject pagination into model
+    const payload = {
+      ...model,
+      page: page,
+      page_size: perPage
     };
 
-
-
-    if (model.scope.project_id) {
-      params.project_id = model.scope.project_id;
-    }
-
-    if (model.scope.environment_id) {
-      params.environment_id = model.scope.environment_id;
-    }
-
-    if (model.scope.category_id) {
-      params.category_id = model.scope.category_id;
-    }
-
-    if (model.time_range?.value && model.time_range.value !== "all") {
-      params.time_range = model.time_range.value;
-      const now = new Date();
-      const val = model.time_range.value;
-      const num = parseInt(val, 10);
-      if (!isNaN(num) && num > 0) {
-        if (val.endsWith("m")) {
-          now.setMinutes(now.getMinutes() - num);
-          params.date_from = now.toISOString();
-        } else if (val.endsWith("h")) {
-          now.setHours(now.getHours() - num);
-          params.date_from = now.toISOString();
-        } else if (val.endsWith("d")) {
-          now.setDate(now.getDate() - num);
-          params.date_from = now.toISOString();
-        }
-      }
-    }
-
-    for (const child of model.root.children) {
-      if (!child.enabled || child.value === undefined || child.value === "") continue;
-      const fieldStr = String(child.field).toLowerCase();
-      if (fieldStr.includes("log_level") || fieldStr.includes("level")) {
-        params.level = String(child.value);
-      } else if (fieldStr.includes("message") || fieldStr.includes("text")) {
-        params.keyword = String(child.value);
-      } else if (fieldStr.includes("trace_id")) {
-        params.trace_id = String(child.value);
-      } else if (fieldStr.includes("request_id")) {
-        params.request_id = String(child.value);
-      } else if (fieldStr.includes("status_code")) {
-        params.status_code = String(child.value);
-      } else if (fieldStr === "source_id" || fieldStr.endsWith(".source_id")) {
-        params.source_id = String(child.value);
-      } else if (fieldStr.includes("event_type") || fieldStr.includes("log_type")) {
-        params.log_type = String(child.value);
-      } else if (fieldStr.includes("category_id") || fieldStr === "category_id") {
-        params.category_id = String(child.value);
-      } else if (params.custom_field_path === undefined) {
-        params.custom_field_path = child.field;
-        params.custom_field_value = String(child.value);
-      }
-    }
-    const response = await apiClient.get<Envelope<SearchRecord[]>>("/v1/logs", { params });
+    const response = await apiClient.post<Envelope<SearchRecord[]>>("/v1/logs/search", payload);
     return {
       records: response.data.data ?? [],
       total: response.data.meta?.total ?? response.data.data?.length ?? 0,

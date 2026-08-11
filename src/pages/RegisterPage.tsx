@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Card, Form, Input, Button, Typography, message, Divider } from 'antd';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Card, Form, Input, Button, Typography, message, Divider } from "antd";
 import {
   UserIcon,
   LockClosedIcon,
@@ -8,12 +8,12 @@ import {
   IdentificationIcon,
   PhoneIcon,
   ArrowLeftIcon,
-} from '@heroicons/react/24/outline';
-import { motion } from 'motion/react';
-import { registerSchema, type RegisterFormData } from '@/schemas';
-import { authService } from '@/services';
-import { ROUTES } from '@/constants';
-import { getErrorMessage } from '@/utils/error';
+} from "@heroicons/react/24/outline";
+import { motion } from "motion/react";
+import { registerSchema, type RegisterFormData } from "@/schemas";
+import { authService } from "@/services";
+import { ROUTES } from "@/constants";
+import { getErrorMessage } from "@/utils/error";
 
 const { Title, Text } = Typography;
 
@@ -36,10 +36,13 @@ export function RegisterPage() {
     setLoading(true);
     try {
       await authService.register(result.data);
-      message.success('สมัครสมาชิกสำเร็จแล้ว คุณสามารถเข้าสู่ระบบได้ทันที');
+      message.success("สมัครสมาชิกสำเร็จแล้ว คุณสามารถเข้าสู่ระบบได้ทันที");
       navigate(ROUTES.LOGIN, { replace: true });
     } catch (error: unknown) {
-      const errMsg = getErrorMessage(error, 'Unable to register. Please try again.');
+      const errMsg = getErrorMessage(
+        error,
+        "Unable to register. Please try again.",
+      );
       message.error(errMsg);
     } finally {
       setLoading(false);
@@ -47,34 +50,40 @@ export function RegisterPage() {
   };
 
   return (
-    <Card className="login-card !max-w-lg" bordered={false} style={{ width: '100%' }}>
+    <Card
+      className="login-card !max-w-xl"
+      bordered={false}
+      style={{ width: "100%" }}
+    >
       {/* Header */}
-      <div className="text-center pt-4 pb-2">
+      <div className="text-center pt-2 pb-1">
         <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
+          initial={{ scale: 0.85, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.1, duration: 0.4 }}
+          transition={{ delay: 0.05, duration: 0.35 }}
         >
-          <div
-            className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4"
-            style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-purple-250))' }}
-          >
-            <UserIcon className="w-8 h-8 text-white" />
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-3 bg-[#212121] text-[#1F8457] shadow-md border border-[#3a3a3a]">
+            <UserIcon className="w-7 h-7 stroke-[1.75]" />
           </div>
         </motion.div>
-        <Title level={3} style={{ marginBottom: 4 }}>
+        <Title
+          level={3}
+          className="!text-zinc-900 !font-bold !tracking-tight !mb-0.5"
+        >
           สมัครสมาชิก
         </Title>
-        <Text type="secondary">สร้างบัญชีผู้ใช้งานระบบ Omnilogs</Text>
+        <Text className="text-xs uppercase tracking-widest text-zinc-500 font-semibold">
+          สร้างบัญชีผู้ใช้งานระบบ Omnilogs
+        </Text>
       </div>
 
-      <Divider />
+      <Divider className="!my-4 !border-zinc-100" />
 
       {/* Form */}
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2, duration: 0.3 }}
+        transition={{ delay: 0.15, duration: 0.3 }}
       >
         <Form
           form={form}
@@ -82,27 +91,44 @@ export function RegisterPage() {
           onFinish={handleSubmit}
           autoComplete="off"
           size="large"
+          requiredMark={false}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4">
             <Form.Item
               name="first_name"
-              label="ชื่อจริง"
-              rules={[{ required: true, message: 'กรุณากรอกชื่อจริง' }]}
+              label={
+                <span className="text-zinc-700 font-medium text-xs uppercase tracking-wider">
+                  ชื่อจริง
+                </span>
+              }
+              rules={[{ required: true, message: "กรุณากรอกชื่อจริง" }]}
+              className="mb-3.5"
             >
               <Input
-                prefix={<IdentificationIcon className="w-4 h-4 text-gray-400" />}
+                prefix={
+                  <IdentificationIcon className="w-4 h-4 text-zinc-400 mr-1" />
+                }
                 placeholder="สมชาย"
+                className="!rounded-xl !border-zinc-200 hover:!border-zinc-400 focus:!border-zinc-950 !h-11"
               />
             </Form.Item>
 
             <Form.Item
               name="last_name"
-              label="นามสกุล"
-              rules={[{ required: true, message: 'กรุณากรอกนามสกุล' }]}
+              label={
+                <span className="text-zinc-700 font-medium text-xs uppercase tracking-wider">
+                  นามสกุล
+                </span>
+              }
+              rules={[{ required: true, message: "กรุณากรอกนามสกุล" }]}
+              className="mb-3.5"
             >
               <Input
-                prefix={<IdentificationIcon className="w-4 h-4 text-gray-400" />}
+                prefix={
+                  <IdentificationIcon className="w-4 h-4 text-zinc-400 mr-1" />
+                }
                 placeholder="ใจดี"
+                className="!rounded-xl !border-zinc-200 hover:!border-zinc-400 focus:!border-zinc-950 !h-11"
               />
             </Form.Item>
           </div>
@@ -110,97 +136,129 @@ export function RegisterPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4">
             <Form.Item
               name="username"
-              label="ชื่อผู้ใช้ (Username)"
+              label={
+                <span className="text-zinc-700 font-medium text-xs uppercase tracking-wider">
+                  ชื่อผู้ใช้ (Username)
+                </span>
+              }
+              className="mb-3.5"
             >
               <Input
-                prefix={<UserIcon className="w-4 h-4 text-gray-400" />}
+                prefix={<UserIcon className="w-4 h-4 text-zinc-400 mr-1" />}
                 placeholder="somchai_dev"
+                className="!rounded-xl !border-zinc-200 hover:!border-zinc-400 focus:!border-zinc-950 !h-11"
               />
             </Form.Item>
 
             <Form.Item
               name="phone_number"
-              label="เบอร์โทรศัพท์ (ถ้ามี)"
+              label={
+                <span className="text-zinc-700 font-medium text-xs uppercase tracking-wider">
+                  เบอร์โทรศัพท์ (ถ้ามี)
+                </span>
+              }
+              className="mb-3.5"
             >
               <Input
-                prefix={<PhoneIcon className="w-4 h-4 text-gray-400" />}
+                prefix={<PhoneIcon className="w-4 h-4 text-zinc-400 mr-1" />}
                 placeholder="0891234567"
+                className="!rounded-xl !border-zinc-200 hover:!border-zinc-400 focus:!border-zinc-950 !h-11"
               />
             </Form.Item>
           </div>
 
           <Form.Item
             name="email"
-            label="อีเมล (Email)"
+            label={
+              <span className="text-zinc-700 font-medium text-xs uppercase tracking-wider">
+                อีเมล (Email)
+              </span>
+            }
             rules={[
-              { required: true, message: 'กรุณากรอกอีเมล' },
-              { type: 'email', message: 'รูปแบบอีเมลไม่ถูกต้อง' }
+              { required: true, message: "กรุณากรอกอีเมล" },
+              { type: "email", message: "รูปแบบอีเมลไม่ถูกต้อง" },
             ]}
+            className="mb-3.5"
           >
             <Input
-              prefix={<EnvelopeIcon className="w-4 h-4 text-gray-400" />}
+              prefix={<EnvelopeIcon className="w-4 h-4 text-zinc-400 mr-1" />}
               placeholder="somchai@company.com"
+              className="!rounded-xl !border-zinc-200 hover:!border-zinc-400 focus:!border-zinc-950 !h-11"
             />
           </Form.Item>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4">
             <Form.Item
               name="password"
-              label="รหัสผ่าน"
+              label={
+                <span className="text-zinc-700 font-medium text-xs uppercase tracking-wider">
+                  รหัสผ่าน
+                </span>
+              }
               rules={[
-                { required: true, message: 'กรุณากรอกรหัสผ่าน' },
-                { min: 8, message: 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร' }
+                { required: true, message: "กรุณากรอกรหัสผ่าน" },
+                { min: 8, message: "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร" },
               ]}
+              className="mb-3.5"
             >
               <Input.Password
-                prefix={<LockClosedIcon className="w-4 h-4 text-gray-400" />}
+                prefix={
+                  <LockClosedIcon className="w-4 h-4 text-zinc-400 mr-1" />
+                }
                 placeholder="อย่างน้อย 8 ตัวอักษร"
+                className="!rounded-xl !border-zinc-200 hover:!border-zinc-400 focus:!border-zinc-950 !h-11"
               />
             </Form.Item>
 
             <Form.Item
               name="confirm_password"
-              label="ยืนยันรหัสผ่าน"
-              dependencies={['password']}
+              label={
+                <span className="text-zinc-700 font-medium text-xs uppercase tracking-wider">
+                  ยืนยันรหัสผ่าน
+                </span>
+              }
+              dependencies={["password"]}
               rules={[
-                { required: true, message: 'กรุณากรอกยืนยันรหัสผ่าน' },
+                { required: true, message: "กรุณากรอกยืนยันรหัสผ่าน" },
                 ({ getFieldValue }) => ({
                   validator(_, value) {
-                    if (!value || getFieldValue('password') === value) {
+                    if (!value || getFieldValue("password") === value) {
                       return Promise.resolve();
                     }
-                    return Promise.reject(new Error('รหัสผ่านไม่ตรงกัน'));
+                    return Promise.reject(new Error("รหัสผ่านไม่ตรงกัน"));
                   },
                 }),
               ]}
+              className="mb-3.5"
             >
               <Input.Password
-                prefix={<LockClosedIcon className="w-4 h-4 text-gray-400" />}
+                prefix={
+                  <LockClosedIcon className="w-4 h-4 text-zinc-400 mr-1" />
+                }
                 placeholder="กรอกรหัสผ่านอีกครั้ง"
+                className="!rounded-xl !border-zinc-200 hover:!border-zinc-400 focus:!border-zinc-950 !h-11"
               />
             </Form.Item>
           </div>
 
-          <Form.Item className="mb-2 mt-4">
+          <Form.Item className="mb-2 mt-5">
             <Button
               type="primary"
               htmlType="submit"
               loading={loading}
               block
-              style={{
-                height: 48,
-                fontSize: '1rem',
-                fontWeight: 600,
-                borderRadius: 10,
-              }}
+              className="!bg-zinc-950 hover:!bg-zinc-800 active:!bg-black !text-white !border-zinc-950 !h-12 !text-sm !font-semibold !rounded-xl transition-all shadow-sm flex items-center justify-center gap-2"
             >
-              สมัครสมาชิก
+              <span>สมัครสมาชิก</span>
             </Button>
           </Form.Item>
-          
-          <div className="text-center pt-3">
-            <a href={ROUTES.LOGIN} className="inline-flex items-center gap-1.5 text-sm hover:underline text-indigo-600">
-              <ArrowLeftIcon className="w-3.5 h-3.5" />
+
+          <div className="text-center pt-2">
+            <a
+              href={ROUTES.LOGIN}
+              className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 font-medium transition-colors"
+            >
+              <ArrowLeftIcon className="w-3.5 h-3.5 stroke-[2]" />
               กลับไปหน้าเข้าสู่ระบบ
             </a>
           </div>

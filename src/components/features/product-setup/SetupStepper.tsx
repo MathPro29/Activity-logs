@@ -1,6 +1,10 @@
-import type { SetupStepKey, StepStatus } from "@/features/product-setup/types/productSetup.types";
-import { SETUP_STEPS } from "@/features/product-setup/utils/setupProgress";
-import { CheckCircleFilled, ExclamationCircleFilled, LoadingOutlined } from "@ant-design/icons";
+import type { SetupStepKey, StepStatus } from "@/types/productSetup.types";
+import { SETUP_STEPS } from "@/utils/product-setup/setupProgress";
+import {
+  CheckCircleFilled,
+  ExclamationCircleFilled,
+  LoadingOutlined,
+} from "@ant-design/icons";
 
 interface SetupStepperProps {
   currentStepIndex: number;
@@ -8,7 +12,11 @@ interface SetupStepperProps {
   onSelectStep: (stepIndex: number) => void;
 }
 
-export function SetupStepper({ currentStepIndex, stepStatuses, onSelectStep }: SetupStepperProps) {
+export function SetupStepper({
+  currentStepIndex,
+  stepStatuses,
+  onSelectStep,
+}: SetupStepperProps) {
   const renderBadge = (status: StepStatus) => {
     if (status === "completed") {
       return (
@@ -45,7 +53,11 @@ export function SetupStepper({ currentStepIndex, stepStatuses, onSelectStep }: S
           {SETUP_STEPS.map((step, idx) => {
             const status = stepStatuses[step.key];
             const isActive = idx === currentStepIndex;
-            const isClickable = status === "completed" || status === "in_progress" || status === "needs_attention" || idx < currentStepIndex;
+            const isClickable =
+              status === "completed" ||
+              status === "in_progress" ||
+              status === "needs_attention" ||
+              idx < currentStepIndex;
 
             return (
               <button
@@ -57,8 +69,8 @@ export function SetupStepper({ currentStepIndex, stepStatuses, onSelectStep }: S
                   isActive
                     ? "border-zinc-900 bg-zinc-50/80 shadow-sm"
                     : isClickable
-                    ? "border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50/50 cursor-pointer"
-                    : "border-zinc-100 bg-zinc-50/30 opacity-60 cursor-not-allowed"
+                      ? "border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50/50 cursor-pointer"
+                      : "border-zinc-100 bg-zinc-50/30 opacity-60 cursor-not-allowed"
                 }`}
               >
                 <div className="flex items-center justify-between gap-1 mb-1.5">
@@ -67,8 +79,12 @@ export function SetupStepper({ currentStepIndex, stepStatuses, onSelectStep }: S
                   </span>
                   {renderBadge(status)}
                 </div>
-                <div className="font-semibold text-zinc-900 truncate">{step.title}</div>
-                <div className="text-xs text-zinc-500 truncate mt-0.5">{step.subtitle}</div>
+                <div className="font-semibold text-zinc-900 truncate">
+                  {step.title}
+                </div>
+                <div className="text-xs text-zinc-500 truncate mt-0.5">
+                  {step.subtitle}
+                </div>
               </button>
             );
           })}

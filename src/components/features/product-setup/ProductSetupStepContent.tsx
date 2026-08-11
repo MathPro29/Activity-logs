@@ -1,4 +1,4 @@
-import type { ProductSetupWizardController } from "@/features/product-setup/hooks/useProductSetupWizard";
+import type { ProductSetupWizardController } from "@/hooks/product-setup/hooks/useProductSetupWizard";
 import { ApiKeyStep } from "./ApiKeyStep";
 import { ConnectionGuideStep } from "./ConnectionGuideStep";
 import { FeatureHierarchyStep } from "./FeatureHierarchyStep";
@@ -15,6 +15,12 @@ export function ProductSetupStepContent({
   navigation?: React.ReactNode;
 }) {
   const { store } = wizard;
+  const selectedEnvironmentCode =
+    store.generatedApiKey?.environment_code ||
+    store.productDraft.environments.find((environment) => environment.is_default)
+      ?.environment_code ||
+    store.productDraft.environments[0]?.environment_code ||
+    "";
 
   switch (store.currentStepIndex) {
     case 0:
@@ -26,8 +32,11 @@ export function ProductSetupStepContent({
             description: store.productDraft.description,
             owner_id: store.productDraft.owner_id,
             is_active: store.productDraft.is_active,
+            environments: store.productDraft.environments,
           }}
-          onChange={store.updateProductDraft}
+          onChange={wizard.updateProductDraft}
+          productNameError={wizard.productNameError}
+          onProductNameBlur={() => void wizard.validateProductNameAvailability()}
           isCreated={wizard.isProductCreated}
           navigation={navigation}
         />
@@ -47,6 +56,7 @@ export function ProductSetupStepContent({
           projects={store.projects}
           features={store.features}
           onChange={store.setFeatures}
+          onCreateFeature={wizard.createFeature}
         />
       );
     case 3:
@@ -68,6 +78,11 @@ export function ProductSetupStepContent({
           productName={store.productDraft.product_name}
           productCode={store.productDraft.product_code}
           generatedKey={store.generatedApiKey}
+          existingApiKeys={store.existingApiKeys}
+          projects={store.projects}
+          features={store.features}
+          environments={store.productDraft.environments}
+          onDeleteExistingApiKey={wizard.deleteExistingApiKey}
           onGenerate={wizard.generateApiKey}
           isGenerating={wizard.isSubmitting}
         />
@@ -75,12 +90,14 @@ export function ProductSetupStepContent({
     case 5:
       return (
         <ConnectionGuideStep
-          productCode={store.productDraft.product_code}
-          environmentCode={store.generatedApiKey?.environment_code || "DEV"}
+          productId={store.productId ?? undefined}
+          environmentCode={selectedEnvironmentCode}
           projects={store.projects}
           features={store.features}
           apiKey={store.generatedApiKey}
           testLogResult={store.testLogResult}
+          apiKeySecret={store.apiKeySecret}
+          onApiKeySecretChange={store.setApiKeySecret}
           onTestResult={store.setTestLogResult}
         />
       );

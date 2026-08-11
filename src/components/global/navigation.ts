@@ -1,8 +1,8 @@
 import {
+  Home,
   Search,
   Boxes,
   FileClock,
-  Settings,
   Users,
   DatabasePlus,
 } from "lucide-react";
@@ -13,6 +13,8 @@ export type NavigationItem = {
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   badge?: string;
+  /** Platform roles that must not see this item. */
+  hiddenForRoles?: string[];
 };
 
 export type NavigationGroup = {
@@ -22,6 +24,11 @@ export type NavigationGroup = {
 };
 
 export const navigationGroups: NavigationGroup[] = [
+  {
+    id: 'overview',
+    title: 'Overview',
+    items: [{ id: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: Home }],
+  },
   {
     id: "monitoring",
     title: "Monitoring",
@@ -56,19 +63,15 @@ export const navigationGroups: NavigationGroup[] = [
         label: "Products",
         href: "/products",
         icon: Boxes,
+        hiddenForRoles: ["user"],
       },
       {
         id: "users",
         label: "Users",
         href: "/users",
         icon: Users,
-      },
-      {
-        id: "settings",
-        label: "Settings",
-        href: "/settings",
-        icon: Settings,
-      },
+        hiddenForRoles: ["user"],
+      }
     ],
   },
   {
@@ -80,7 +83,13 @@ export const navigationGroups: NavigationGroup[] = [
         label: "Connections",
         href: "/connections",
         icon: DatabasePlus,
+        hiddenForRoles: ["user"],
       },
     ],
   },
 ];
+export function isNavigationPathActive(pathname: string, href: string) {
+  return href === '/'
+    ? pathname === href
+    : pathname === href || pathname.startsWith(`${href}/`);
+}

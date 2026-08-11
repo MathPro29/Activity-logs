@@ -1,6 +1,6 @@
 import { Input, Modal } from "antd";
-import type { FeatureHierarchyEditor } from "@/features/product-setup/hooks/useFeatureHierarchyEditor";
-import { toCode } from "@/features/product-setup/utils/hierarchyValidator";
+import type { FeatureHierarchyEditor } from "@/hooks/product-setup/hooks/useFeatureHierarchyEditor";
+import { toCode } from "@/utils/product-setup/hierarchyValidator";
 
 export function FeatureEditorModal({
   editor,
@@ -20,6 +20,8 @@ export function FeatureEditorModal({
       onOk={editor.saveModal}
       onCancel={() => editor.setIsModalOpen(false)}
       okText={editor.editingNode ? "Update Feature" : "Create Feature"}
+      confirmLoading={editor.isSaving}
+      cancelButtonProps={{ disabled: editor.isSaving }}
       okButtonProps={{ className: "bg-zinc-900 hover:bg-zinc-800" }}
     >
       {" "}
@@ -41,9 +43,6 @@ export function FeatureEditorModal({
             autoFocus
           />
         </div>
-        <p className="text-xs text-zinc-500">
-          Code is generated automatically from the feature name.
-        </p>
       </div>{" "}
     </Modal>
   );

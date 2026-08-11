@@ -18,7 +18,7 @@ export function NotFoundPage() {
       className="flex items-center justify-center"
       style={{
         minHeight: '100vh',
-        background: 'linear-gradient(135deg, #f5f5f5 0%, #F0EDFF 100%)',
+        background: 'linear-gradient(135deg, #F6F6F6 0%, #D9CAB3 100%)',
       }}
     >
       <motion.div
@@ -29,7 +29,7 @@ export function NotFoundPage() {
           background: '#ffffff',
           borderRadius: 16,
           padding: '48px 40px',
-          boxShadow: '0 8px 32px rgba(102, 71, 240, 0.08)',
+          boxShadow: '0 8px 32px rgba(109, 152, 134, 0.08)',
           maxWidth: 480,
           width: '100%',
           margin: '0 16px',

@@ -9,14 +9,14 @@ import thTH from 'antd/locale/th_TH';
 export const antdThemeConfig = {
   token: {
     // ===== Colors =====
-    colorPrimary: '#6647F0',
+    colorPrimary: '#1F8457',
     colorSuccess: '#00BE8F',
     colorWarning: '#D4B106',
     colorError: '#FF3D89',
     colorInfo: '#1890FF',
-    colorLink: '#6647F0',
-    colorLinkHover: '#4F33CE',
-    colorLinkActive: '#3C22AC',
+    colorLink: '#1F8457',
+    colorLinkHover: '#1F8457',
+    colorLinkActive: '#212121',
 
     // ===== Text =====
     colorTextBase: '#000000D9',
@@ -54,7 +54,7 @@ export const antdThemeConfig = {
   components: {
     // ===== Layout =====
     Layout: {
-      siderBg: '#100446',
+      siderBg: '#212121',
       headerBg: '#ffffff',
       bodyBg: '#f5f5f5',
       headerHeight: 64,
@@ -64,8 +64,8 @@ export const antdThemeConfig = {
     // ===== Menu =====
     Menu: {
       darkItemBg: 'transparent',
-      darkItemSelectedBg: '#2A158A',
-      darkItemHoverBg: '#1C0B68',
+      darkItemSelectedBg: '#3A3A3A',
+      darkItemHoverBg: '#2D2D2D',
       darkSubMenuItemBg: 'transparent',
       darkItemColor: 'rgba(255, 255, 255, 0.75)',
       darkItemSelectedColor: '#ffffff',
@@ -77,9 +77,9 @@ export const antdThemeConfig = {
     Input: {
       controlHeight: 36,
       borderRadius: 8,
-      activeBorderColor: '#6647F0',
-      hoverBorderColor: '#AE9CFF',
-      activeShadow: '0 0 0 3px rgba(102, 71, 240, 0.12)',
+      activeBorderColor: '#1F8457',
+      hoverBorderColor: '#D9CAB3',
+      activeShadow: '0 0 0 3px rgba(109, 152, 134, 0.12)',
       warningActiveShadow: '0 0 0 3px rgba(212, 177, 6, 0.12)',
       errorActiveShadow: '0 0 0 3px rgba(255, 61, 137, 0.15)',
     },
@@ -91,17 +91,17 @@ export const antdThemeConfig = {
     InputNumber: {
       controlHeight: 36,
       borderRadius: 8,
-      activeBorderColor: '#6647F0',
-      hoverBorderColor: '#AE9CFF',
-      activeShadow: '0 0 0 3px rgba(102, 71, 240, 0.12)',
+      activeBorderColor: '#1F8457',
+      hoverBorderColor: '#D9CAB3',
+      activeShadow: '0 0 0 3px rgba(109, 152, 134, 0.12)',
     },
 
     // ===== Select =====
     Select: {
       controlHeight: 36,
       borderRadius: 8,
-      optionSelectedBg: '#F0EDFF',
-      optionActiveBg: '#F0EDFF',
+      optionSelectedBg: '#F6F6F6',
+      optionActiveBg: '#F6F6F6',
       selectorBg: '#ffffff',
     },
 
@@ -109,16 +109,16 @@ export const antdThemeConfig = {
     DatePicker: {
       controlHeight: 36,
       borderRadius: 8,
-      activeBorderColor: '#6647F0',
-      hoverBorderColor: '#AE9CFF',
-      activeShadow: '0 0 0 3px rgba(102, 71, 240, 0.12)',
+      activeBorderColor: '#1F8457',
+      hoverBorderColor: '#D9CAB3',
+      activeShadow: '0 0 0 3px rgba(109, 152, 134, 0.12)',
     },
 
     // ===== Button =====
     Button: {
       controlHeight: 36,
       borderRadius: 8,
-      primaryShadow: '0 2px 8px rgba(102, 71, 240, 0.3)',
+      primaryShadow: '0 2px 8px rgba(109, 152, 134, 0.3)',
       defaultBorderColor: '#d9d9d9',
       defaultColor: '#000000D9',
       fontWeight: 500,
@@ -132,20 +132,20 @@ export const antdThemeConfig = {
 
     // ===== Table =====
     Table: {
-      headerBg: '#F0EDFF',
+      headerBg: '#F6F6F6',
       headerColor: '#000000D9',
-      headerSortActiveBg: '#E6E0FF',
-      rowHoverBg: '#F0EDFF',
+      headerSortActiveBg: '#D9CAB3',
+      rowHoverBg: '#F6F6F6',
       borderColor: '#f0f0f0',
       headerBorderRadius: 8,
     },
 
     // ===== Tabs =====
     Tabs: {
-      inkBarColor: '#6647F0',
-      itemActiveColor: '#6647F0',
-      itemSelectedColor: '#6647F0',
-      itemHoverColor: '#AE9CFF',
+      inkBarColor: '#1F8457',
+      itemActiveColor: '#1F8457',
+      itemSelectedColor: '#1F8457',
+      itemHoverColor: '#D9CAB3',
     },
 
     // ===== Tag =====
@@ -197,17 +197,17 @@ export const antdThemeConfig = {
     // ===== Pagination =====
     Pagination: {
       borderRadius: 8,
-      itemActiveBg: '#6647F0',
+      itemActiveBg: '#1F8457',
       itemActiveColor: '#ffffff',
-      itemActiveBorderColor: '#6647F0',
+      itemActiveBorderColor: '#1F8457',
       itemBg: '#ffffff',
       itemInputBg: '#ffffff',
     },
 
     // ===== Switch =====
     Switch: {
-      colorPrimary: '#6647F0',
-      colorPrimaryHover: '#4F33CE',
+      colorPrimary: '#1F8457',
+      colorPrimaryHover: '#1F8457',
     },
 
     // ===== Form =====
@@ -219,7 +219,7 @@ export const antdThemeConfig = {
     // ===== Breadcrumb =====
     Breadcrumb: {
       linkColor: '#00000073',
-      linkHoverColor: '#6647F0',
+      linkHoverColor: '#1F8457',
       lastItemColor: '#000000D9',
       separatorColor: '#00000040',
     },
@@ -227,7 +227,7 @@ export const antdThemeConfig = {
     // ===== Dropdown =====
     Dropdown: {
       borderRadiusLG: 8,
-      controlItemBgHover: '#F0EDFF',
+      controlItemBgHover: '#F6F6F6',
     },
 
     // ===== Skeleton =====

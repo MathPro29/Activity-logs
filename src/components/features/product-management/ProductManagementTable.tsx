@@ -1,8 +1,21 @@
-import { Alert, Button, Empty, Input, Table, Tag } from "antd";
 import {
+  Alert,
+  Button,
+  Empty,
+  Input,
+  Modal,
+  Table,
+  Tag,
+  Tooltip,
+  message,
+} from "antd";
+import {
+  DeleteOutlined,
   EyeOutlined,
   ReloadOutlined,
   SearchOutlined,
+  ExclamationCircleOutlined,
+  EditOutlined,
 } from "@ant-design/icons";
 import type { ProductOption } from "@/services/product.service";
 
@@ -13,12 +26,68 @@ interface ProductManagementTableProps {
   isFetching: boolean;
   isError: boolean;
   isPlatformAdmin: boolean;
+  selectedRowKeys?: React.Key[];
+  isDeleting?: boolean;
   onSearchChange: (value: string) => void;
   onRefresh: () => void;
   onOpen: (product: ProductOption) => void;
+  onEdit?: (product: ProductOption) => void;
+  onSelectChange?: (selectedRowKeys: React.Key[]) => void;
+  onDeleteProduct?: (id: number) => Promise<void>;
+  onBulkDeleteProducts?: (ids: number[]) => Promise<void>;
 }
 
 export function ProductManagementTable(props: ProductManagementTableProps) {
+  const selectedCount = props.selectedRowKeys?.length ?? 0;
+
+  const handleConfirmBulkDelete = () => {
+    const selectedIds = (props.selectedRowKeys ?? []) as number[];
+    if (selectedIds.length === 0 || !props.onBulkDeleteProducts) return;
+
+    Modal.confirm({
+      title: `ลบ Product ที่เลือกจำนวน ${selectedIds.length} รายการ?`,
+      icon: <ExclamationCircleOutlined style={{ color: "#ff4d4f" }} />,
+      content:
+        "การดำเนินการนี้ไม่สามารถยกเลิกได้ ระบบจะลบ Product ที่เลือกทั้งหมดออกจากระบบ",
+      okText: "ยืนยันการลบ",
+      okType: "danger",
+      cancelText: "ยกเลิก",
+      onOk: async () => {
+        try {
+          await props.onBulkDeleteProducts?.(selectedIds);
+          message.success(
+            `ลบ Product จำนวน ${selectedIds.length} รายการสำเร็จ`,
+          );
+        } catch {
+          message.error("เกิดข้อผิดพลาด ไม่สามารถลบ Product ได้");
+        }
+      },
+    });
+  };
+
+  const handleConfirmSingleDelete = (product: ProductOption) => {
+    if (!props.onDeleteProduct) return;
+    Modal.confirm({
+      title: `ลบ Product "${product.name}"?`,
+      icon: <ExclamationCircleOutlined style={{ color: "#ff4d4f" }} />,
+      content:
+        "การดำเนินการนี้ไม่สามารถยกเลิกได้ ข้อมูล Product นี้จะถูกลบถาวร",
+      okText: "ยืนยันการลบ",
+      okType: "danger",
+      cancelText: "ยกเลิก",
+      onOk: async () => {
+        try {
+          await props.onDeleteProduct?.(product.id);
+          message.success(`ลบ Product "${product.name}" สำเร็จ`);
+        } catch {
+          message.error(
+            `เกิดข้อผิดพลาด ไม่สามารถลบ Product "${product.name}" ได้`,
+          );
+        }
+      },
+    });
+  };
+
   return (
     <section className="product-management-card">
       <div className="product-management-toolbar">
@@ -27,9 +96,20 @@ export function ProductManagementTable(props: ProductManagementTableProps) {
           prefix={<SearchOutlined />}
           value={props.search}
           onChange={(event) => props.onSearchChange(event.target.value)}
-          placeholder="Search name or product code"
+          placeholder="Search name or product ID"
           allowClear
         />
+        {selectedCount > 0 && props.onBulkDeleteProducts && (
+          <Button
+            danger
+            type="primary"
+            icon={<DeleteOutlined />}
+            loading={props.isDeleting}
+            onClick={handleConfirmBulkDelete}
+          >
+            ลบที่เลือก ({selectedCount})
+          </Button>
+        )}
         <Button
           icon={<ReloadOutlined spin={props.isFetching} />}
           onClick={props.onRefresh}
@@ -52,6 +132,20 @@ export function ProductManagementTable(props: ProductManagementTableProps) {
         dataSource={props.products}
         scroll={{ x: 760 }}
         pagination={{ pageSize: 12, showSizeChanger: false }}
+        rowSelection={
+          props.onSelectChange
+            ? {
+                selectedRowKeys: props.selectedRowKeys,
+                onChange: (keys) => props.onSelectChange?.(keys),
+                getCheckboxProps: (record) => ({
+                  disabled:
+                    record.id === 0 ||
+                    (!record.is_owner && !props.isPlatformAdmin),
+                  name: record.name,
+                }),
+              }
+            : undefined
+        }
         locale={{
           emptyText: (
             <Empty
@@ -79,10 +173,10 @@ export function ProductManagementTable(props: ProductManagementTableProps) {
             ),
           },
           {
-            title: "Code",
-            dataIndex: "product_code",
-            width: 150,
-            render: (value) => <code>{value || "?"}</code>,
+            title: "ID",
+            dataIndex: "id",
+            width: 100,
+            render: (value) => <code>#{value}</code>,
           },
           {
             title: "Environments",
@@ -130,15 +224,42 @@ export function ProductManagementTable(props: ProductManagementTableProps) {
           {
             title: "",
             key: "actions",
-            width: 72,
-            render: (_, record) => (
-              <Button
-                type="text"
-                icon={<EyeOutlined />}
-                aria-label={`View ${record.name}`}
-                onClick={() => props.onOpen(record)}
-              />
-            ),
+            width: 110,
+            render: (_, record) => {
+              const canManage =
+                record.id > 0 && (record.is_owner || props.isPlatformAdmin);
+              return (
+                <div style={{ display: "flex", gap: "4px" }}>
+                  <Tooltip title="Edit product">
+                    <Button
+                      type="text"
+                      icon={<EditOutlined />}
+                      aria-label={`Edit ${record.name}`}
+                      onClick={() => props.onEdit?.(record)}
+                    />
+                  </Tooltip>
+                  <Tooltip title="View details">
+                    <Button
+                      type="text"
+                      icon={<EyeOutlined />}
+                      aria-label={`View ${record.name}`}
+                      onClick={() => props.onOpen(record)}
+                    />
+                  </Tooltip>
+                  {props.onDeleteProduct && canManage && (
+                    <Tooltip title="Delete product">
+                      <Button
+                        type="text"
+                        danger
+                        icon={<DeleteOutlined />}
+                        aria-label={`Delete ${record.name}`}
+                        onClick={() => handleConfirmSingleDelete(record)}
+                      />
+                    </Tooltip>
+                  )}
+                </div>
+              );
+            },
           },
         ]}
       />

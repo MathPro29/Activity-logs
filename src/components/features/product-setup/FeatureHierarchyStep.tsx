@@ -2,47 +2,55 @@ import { Button, Card, Empty, Input, Select, Tree } from "antd";
 import type { TreeDataNode } from "antd";
 import {
   CompressOutlined,
+  CopyOutlined,
   ExpandOutlined,
   PlusOutlined,
   SearchOutlined,
 } from "@ant-design/icons";
-import type {
-  FeatureNode,
-  ProjectInfo,
-} from "@/features/product-setup/types/productSetup.types";
-import { useFeatureHierarchyEditor } from "@/features/product-setup/hooks/useFeatureHierarchyEditor";
+import type { FeatureNode, ProjectInfo } from "@/types/productSetup.types";
+import { useFeatureHierarchyEditor } from "@/hooks/product-setup/hooks/useFeatureHierarchyEditor";
 import { FeatureEditorModal } from "./FeatureEditorModal";
 import { FeatureTreeNodeTitle } from "./FeatureTreeNodeTitle";
+import { ImportFeatureModal } from "./ImportFeatureModal";
 
 interface FeatureHierarchyStepProps {
   projects: ProjectInfo[];
   features: FeatureNode[];
   onChange: (features: FeatureNode[]) => void;
+  onCreateFeature?: (feature: FeatureNode) => Promise<boolean>;
 }
 
 export function FeatureHierarchyStep({
   projects,
   features,
   onChange,
+  onCreateFeature,
 }: FeatureHierarchyStepProps) {
-  const editor = useFeatureHierarchyEditor(projects, features, onChange);
+  const editor = useFeatureHierarchyEditor(
+    projects,
+    features,
+    onChange,
+    onCreateFeature,
+  );
+
+  const hasOtherProjectsWithFeatures = projects.some((p) => {
+    const pId = String(p.project_id ?? p.id);
+    return (
+      pId !== String(editor.selectedProjectId) &&
+      features.some((f) => String(f.project_id) === pId)
+    );
+  });
 
   const buildTreeData = (
     nodes: FeatureNode[],
     parentId: string | number | null = null,
   ): TreeDataNode[] =>
     nodes
-      .filter(
-        (node) =>
-          String(node.parent_id ?? "") === String(parentId ?? ""),
-      )
+      .filter((node) => String(node.parent_id ?? "") === String(parentId ?? ""))
       .filter(
         (node) =>
           !editor.searchQuery ||
           node.category_name
-            .toLowerCase()
-            .includes(editor.searchQuery.toLowerCase()) ||
-          node.category_code
             .toLowerCase()
             .includes(editor.searchQuery.toLowerCase()),
       )
@@ -84,17 +92,14 @@ export function FeatureHierarchyStep({
               Select Project:
             </span>
             <Select
-              value={editor.selectedProjectId}
+              value={String(editor.selectedProjectId)}
               onChange={editor.setSelectedProjectId}
               className="w-56"
               options={projects.map((project) => ({
-                value: project.project_id ?? project.id,
+                value: String(project.project_id ?? project.id),
                 label: (
                   <span className="font-medium">
-                    {project.project_name}{" "}
-                    <span className="font-mono text-xs text-zinc-400">
-                      ({project.project_code})
-                    </span>
+                    {project.project_name || "Unnamed project"}
                   </span>
                 ),
               }))}
@@ -124,6 +129,15 @@ export function FeatureHierarchyStep({
             >
               Collapse All
             </Button>
+            {hasOtherProjectsWithFeatures && (
+              <Button
+                size="small"
+                icon={<CopyOutlined />}
+                onClick={editor.openImportModal}
+              >
+                Import Features
+              </Button>
+            )}
             <Button
               type="primary"
               size="small"
@@ -153,18 +167,33 @@ export function FeatureHierarchyStep({
               </span>
             }
           >
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() => editor.openAddModal(null)}
-              className="bg-zinc-900 hover:bg-zinc-800"
-            >
-              Add First Feature
-            </Button>
+            <div className="flex items-center justify-center gap-3">
+              {hasOtherProjectsWithFeatures && (
+                <Button
+                  icon={<CopyOutlined />}
+                  onClick={editor.openImportModal}
+                >
+                  Import Features จาก Project อื่น
+                </Button>
+              )}
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={() => editor.openAddModal(null)}
+                className="bg-zinc-900 hover:bg-zinc-800"
+              >
+                Add First Feature
+              </Button>
+            </div>
           </Empty>
         )}
       </Card>
       <FeatureEditorModal editor={editor} />
+      <ImportFeatureModal
+        editor={editor}
+        projects={projects}
+        features={features}
+      />
     </div>
   );
 }

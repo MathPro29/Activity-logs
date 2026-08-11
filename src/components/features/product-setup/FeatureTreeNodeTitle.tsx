@@ -1,4 +1,4 @@
-import { Button, Popconfirm, Tag, Tooltip } from "antd";
+import { Button, Popconfirm, Tooltip } from "antd";
 import {
   DeleteOutlined,
   EditOutlined,
@@ -6,7 +6,7 @@ import {
   FolderOutlined,
   PlusOutlined,
 } from "@ant-design/icons";
-import type { FeatureNode } from "@/features/product-setup/types/productSetup.types";
+import type { FeatureNode } from "@/types/productSetup.types";
 
 interface FeatureTreeNodeTitleProps {
   node: FeatureNode;
@@ -29,9 +29,6 @@ export function FeatureTreeNodeTitle(props: FeatureTreeNodeTitleProps) {
         <span className="font-medium text-zinc-900 text-sm">
           {props.node.category_name}
         </span>
-        <Tag className="font-mono text-xs uppercase bg-zinc-100 border-zinc-200 text-zinc-700">
-          {props.node.category_code}
-        </Tag>
       </div>
       <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
         <Tooltip title="Add Child Feature">

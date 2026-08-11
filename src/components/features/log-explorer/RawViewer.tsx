@@ -74,7 +74,7 @@ export function RawViewer({ record, onClose }: RawViewerProps) {
       title={
         <Space size="middle">
           <FileTextOutlined
-            style={{ color: "var(--color-primary, #6366f1)" }}
+            style={{ color: "var(--color-primary, #1F8457)" }}
           />
           <span>Raw Log Viewer</span>
           {getLevelTag(level)}
@@ -128,7 +128,12 @@ export function RawViewer({ record, onClose }: RawViewerProps) {
                     <Text type="secondary" className="text-xs block">
                       Service
                     </Text>
-                    <Tag color="purple">{service}</Tag>
+                    <Tag
+                      color="default"
+                      className="bg-[#F6F6F6] text-[#1F8457] border-[#D9CAB3] font-medium"
+                    >
+                      {service}
+                    </Tag>
                   </div>
                 </div>
 

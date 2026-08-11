@@ -44,7 +44,7 @@ export function AuditLogDetailDrawer({
     GET: "blue",
     POST: "green",
     PUT: "gold",
-    PATCH: "purple",
+    PATCH: "cyan",
     DELETE: "red",
   };
 
@@ -84,7 +84,7 @@ export function AuditLogDetailDrawer({
       }
       open={Boolean(selectedAuditId)}
       onClose={onClose}
-      width={640}
+      size={640}
       destroyOnHidden
     >
       {detail.isLoading ? (

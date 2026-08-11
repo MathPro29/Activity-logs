@@ -20,6 +20,7 @@ import type {
   ProductProjectOption,
 } from "@/services/product.service";
 import type { SearchRule } from "@/services/log-search.service";
+import SelectProductField from "./SelectProductField";
 
 interface SearchPanelProps {
   query: string;
@@ -69,7 +70,6 @@ export function SearchPanel(props: SearchPanelProps) {
     rule.field.includes("log_level"),
   );
   const statusRule = getRule(props.rules, "payload.status_code");
-  const sourceRule = getRule(props.rules, "source_id");
   const project = props.projects?.find(
     (item) => item.project_id === props.projectId,
   );
@@ -117,6 +117,13 @@ export function SearchPanel(props: SearchPanelProps) {
           remove: () => props.onQueryChange(""),
         }
       : undefined,
+    props.environmentId
+      ? {
+          key: "environment",
+          label: `Environment: ${environment?.environment_name ?? props.environmentId}`,
+          remove: () => props.onEnvironmentChange(undefined),
+        }
+      : undefined,
     props.projectId
       ? {
           key: "project",
@@ -127,22 +134,15 @@ export function SearchPanel(props: SearchPanelProps) {
     props.categoryId
       ? {
           key: "category",
-          label: `Category: ${category?.category_name ?? props.categoryId}`,
+          label: `Feature: ${category?.category_name ?? props.categoryId}`,
           remove: () => props.onCategoryChange(undefined),
         }
       : undefined,
     props.subFeatureId
       ? {
-          key: "subFeature",
-          label: `Sub feature: ${subFeature?.category_name ?? props.subFeatureId}`,
+          key: "sub-feature",
+          label: `Sub-feature: ${subFeature?.category_name ?? props.subFeatureId}`,
           remove: () => props.onSubFeatureChange(undefined),
-        }
-      : undefined,
-    props.environmentId
-      ? {
-          key: "environment",
-          label: `Environment: ${environment?.environment_name ?? props.environmentId}`,
-          remove: () => props.onEnvironmentChange(undefined),
         }
       : undefined,
     props.timeRange !== "all"
@@ -197,94 +197,23 @@ export function SearchPanel(props: SearchPanelProps) {
       <Divider titlePlacement="start" plain>
         Scope
       </Divider>
-      <div className="log-filter-stack">
-        <label>
-          Product
-          <Select
-            showSearch
-            optionFilterProp="label"
-            value={props.productId}
-            onChange={props.onProductChange}
-            placeholder="Choose a product"
-            options={props.products.map((product) => ({
-              value: product.id,
-              label: product.name,
-            }))}
-          />
-        </label>
-        <label>
-          Project
-          <Select
-            allowClear
-            showSearch
-            optionFilterProp="label"
-            value={props.projectId}
-            onChange={props.onProjectChange}
-            placeholder="All projects"
-            loading={
-              props.productId !== undefined && props.projects === undefined
-            }
-            options={(props.projects ?? []).map((item) => ({
-              value: item.project_id,
-              label: `${item.project_name}${item.project_code ? ` (${item.project_code})` : ""}`,
-            }))}
-          />
-        </label>
-        <label>
-          Category
-          <Select
-            allowClear
-            showSearch
-            optionFilterProp="label"
-            value={props.categoryId}
-            onChange={props.onCategoryChange}
-            placeholder="All categories"
-            loading={
-              props.productId !== undefined && props.categories === undefined
-            }
-            options={(props.categories ?? []).map((item) => ({
-              value: item.category_id,
-              label: `${item.category_name}${item.category_code ? ` (${item.category_code})` : ""}`,
-            }))}
-          />
-        </label>
-        <label>
-          Sub feature
-          <Select
-            allowClear
-            showSearch
-            optionFilterProp="label"
-            value={props.subFeatureId}
-            onChange={props.onSubFeatureChange}
-            placeholder="All sub features"
-            loading={
-              props.productId !== undefined && props.subFeatures === undefined
-            }
-            options={(props.subFeatures ?? []).map((item) => ({
-              value: item.category_id,
-              label: `${item.category_name}${item.category_code ? ` (${item.category_code})` : ""}`,
-            }))}
-          />
-        </label>
-        <label>
-          Environment
-          <Select
-            allowClear
-            showSearch
-            optionFilterProp="label"
-            value={props.environmentId}
-            onChange={props.onEnvironmentChange}
-            placeholder="All environments"
-            loading={
-              props.productId !== undefined && props.environments === undefined
-            }
-            options={(props.environments ?? []).map((item) => ({
-              value: item.environment_id,
-              label: `${item.environment_name} (${item.environment_code})`,
-            }))}
-          />
-        </label>
-      </div>
+      <SelectProductField
+        productId={props.productId}
+        environmentId={props.environmentId}
+        projectId={props.projectId}
+        categoryId={props.categoryId}
+        subFeatureId={props.subFeatureId}
+        products={props.products}
+        projects={props.projects}
+        environments={props.environments}
+        categories={props.categories}
+        subFeatures={props.subFeatures}
+        onProductChange={props.onProductChange}
+        onEnvironmentChange={props.onEnvironmentChange}
+        onProjectChange={props.onProjectChange}
+        onCategoryChange={props.onCategoryChange}
+        onSubFeatureChange={props.onSubFeatureChange}
+      />
 
       <Divider titlePlacement="start" plain>
         Time & details
@@ -335,23 +264,6 @@ export function SearchPanel(props: SearchPanelProps) {
               setRule("payload.status_code", "Status", "number", value)
             }
             placeholder="e.g. 404, 500"
-          />
-        </label>
-        <label>
-          Source ID
-          <InputNumber
-            min={1}
-            precision={0}
-            controls={false}
-            value={
-              typeof sourceRule?.value === "number"
-                ? sourceRule.value
-                : undefined
-            }
-            onChange={(value) =>
-              setRule("source_id", "Source", "number", value)
-            }
-            placeholder="Any source"
           />
         </label>
       </div>

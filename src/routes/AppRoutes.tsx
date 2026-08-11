@@ -65,10 +65,11 @@ export function AppRoutes() {
               key={route.path}
               path={route.path}
               element={
-                route.requiredPermissions ? (
+                route.requiredPermissions || route.forbiddenRoles ? (
                   <ProtectedRoute
                     requiredPermissions={route.requiredPermissions}
                     requireAll={route.requireAll}
+                    forbiddenRoles={route.forbiddenRoles}
                   >
                     {route.element}
                   </ProtectedRoute>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, Button, Tag, Alert } from "antd";
+import { Card, Button, Tag, Alert, Input } from "antd";
 import {
   SendOutlined,
   CheckCircleFilled,
@@ -11,40 +11,47 @@ import type {
   GeneratedApiKeyInfo,
   ProjectInfo,
   TestLogResult,
-} from "@/features/product-setup/types/productSetup.types";
-import { productSetupService } from "@/features/product-setup/services/productSetup.service";
-import { getSetupErrorMessage } from "@/features/product-setup/utils/setupError";
+} from "@/types/productSetup.types";
+import { productSetupService } from "@/services/productSetup.service";
+import { getSetupErrorMessage } from "@/utils/product-setup/setupError";
 
 interface ConnectionGuideStepProps {
-  productCode: string;
+  productId?: number;
   environmentCode: string;
   projects: ProjectInfo[];
   features: FeatureNode[];
   apiKey: GeneratedApiKeyInfo | null;
   testLogResult: TestLogResult | null;
+  apiKeySecret: string;
+  onApiKeySecretChange: (secret: string) => void;
   onTestResult: (result: TestLogResult) => void;
 }
 
 export function ConnectionGuideStep({
-  productCode,
+  productId,
   environmentCode,
   projects,
   features,
   apiKey,
   testLogResult,
+  apiKeySecret,
+  onApiKeySecretChange,
   onTestResult,
 }: ConnectionGuideStepProps) {
   const [isSending, setIsSending] = useState(false);
+  const hasBoundIngestionKey = Boolean(apiKey?.key_id && apiKey.raw_key);
 
   const handleSendTestLog = async () => {
-    if (!apiKey?.raw_key) {
+    if (!hasBoundIngestionKey) {
       onTestResult({
         status: "failed",
         error_message:
-          "API Key secret is missing. Please generate an API Key first.",
+          "Connection failed: generate an environment-bound API key in Step 5 before sending a test log.",
       });
       return;
     }
+
+    const testSecret = apiKey?.raw_key ?? "";
 
     setIsSending(true);
     onTestResult({ status: "sending" });
@@ -63,17 +70,6 @@ export function ConnectionGuideStep({
           "Saved Project and Feature hierarchy is unavailable. Return to Step 3 and save the hierarchy again.",
         );
       }
-      const parentFeature = targetFeature.parent_id
-        ? features.find(
-            (feature) =>
-              String(feature.category_id) === String(targetFeature.parent_id),
-          )
-        : undefined;
-      const featureCode =
-        parentFeature?.category_code ?? targetFeature.category_code;
-      const subFeatureCode = parentFeature
-        ? targetFeature.category_code
-        : undefined;
       const now = new Date().toISOString();
       const payload = {
         timestamp: now,
@@ -81,35 +77,36 @@ export function ConnectionGuideStep({
         message: "OmniLogs connection test from Product Setup Wizard",
         project_id: targetProject.project_id,
         category_id: targetFeature.category_id,
-        project_code: targetProject.project_code,
-        feature_code: featureCode,
-        sub_feature_code: subFeatureCode,
+        custom_fields: {
+          product_id: productId,
+          environment_code: environmentCode,
+          project_id: targetProject.project_id,
+          project_code: targetProject.project_code,
+          category_id: targetFeature.category_id,
+          category_code: targetFeature.category_code,
+          feature_code: targetFeature.category_code,
+        },
         service: "setup-test-runner",
         metadata: {
           setup_test: true,
-          product_code: productCode,
+          product_id: productId,
           environment_code: environmentCode,
         },
       };
 
-      const res = await productSetupService.sendTestLog(
-        apiKey.raw_key,
-        payload,
-      );
+      const res = await productSetupService.sendTestLog(testSecret, payload);
+      const batchId = res.data.batch_id;
 
       onTestResult({
         status: "received",
         timestamp: now,
-        log_id: res.data.item_id ?? res.data.batch_id,
+        log_id: batchId,
         details: {
-          product_code: productCode,
+          product_id: productId,
           environment_code: environmentCode,
           project_id: targetProject.project_id,
           category_id: targetFeature.category_id,
-          project_code: targetProject.project_code,
-          feature_code: featureCode,
-          sub_feature_code: subFeatureCode,
-          message: "OmniLogs connection test from Product Setup Wizard",
+                message: "OmniLogs connection test from Product Setup Wizard",
           level: "INFO",
         },
       });
@@ -126,7 +123,8 @@ export function ConnectionGuideStep({
     }
   };
 
-  const baseUrl = window.location.origin;
+  const baseUrl =
+    import.meta.env.VITE_INGEST_BASE_URL || "http://localhost:2910";
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -143,8 +141,8 @@ export function ConnectionGuideStep({
         className="mt-4"
         type="info"
         showIcon
-        message="This test uses the ingestion API key"
-        description="An invalid ingestion key is shown as a test failure without signing you out of the application."
+        message="Connection test requires an active source"
+        description="If the source is not connected or the API key secret is unavailable, this test must return Connection failed."
       />{" "}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Credentials & Setup Info */}
@@ -154,9 +152,24 @@ export function ConnectionGuideStep({
         >
           <div className="space-y-3 text-sm">
             <div>
-              <span className="text-zinc-500 text-xs block">Product Code:</span>
+              {!apiKey?.raw_key && (
+                <div>
+                  <span className="text-zinc-500 text-xs block">
+                    API Key Secret:
+                  </span>
+                  <Input.Password
+                    value={apiKeySecret}
+                    onChange={(event) =>
+                      onApiKeySecretChange(event.target.value)
+                    }
+                    placeholder="Paste the secret from the API key creation dialog"
+                    className="mt-1"
+                  />
+                </div>
+              )}{" "}
+              <span className="text-zinc-500 text-xs block">Product ID:</span>
               <Tag color="default" className="font-mono font-bold">
-                {productCode}
+                {productId ? `#${productId}` : "Assigned after creation"}
               </Tag>
             </div>
             <div>

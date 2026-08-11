@@ -45,11 +45,9 @@ export function FloatingDockNavbar({
           layout
           aria-label="Primary navigation"
           className={`nav-dock ${dock.isExpanded ? "nav-dock--open" : ""}`}
-          transition={
-            dock.shouldReduceMotion ? { duration: 0 } : menuTransition
-          }
+          transition={dock.shouldReduceMotion ? { duration: 0 } : menuTransition}
         >
-          <FloatingDockBar dock={dock} />
+          <FloatingDockBar dock={dock} activePath={activePath} />
           <AnimatePresence initial={false}>
             {dock.isOpen && (
               <FloatingDockMenu activePath={activePath} dock={dock} />

@@ -12,8 +12,9 @@ import {
 import type {
   GenerateApiKeyInput,
   ProductEnvironment,
-} from "@/features/logs-connections/types/apiKey.types";
-import { generateApiKeySchema } from "@/features/logs-connections/schemas/apiKey.schema";
+} from "@/types/apiKey.types";
+import { generateApiKeySchema } from "@/schemas/apiKey.schema";
+import type { ProductFeatureOption, ProductProjectOption } from "@/services/product.service";
 const scopes = [
   { value: "LOG_INGEST_CREATE", label: "Send logs" },
   { value: "CONNECTION_STATUS_READ", label: "Read connection status" },
@@ -35,6 +36,8 @@ interface Props {
   open: boolean;
   productName?: string;
   environments: ProductEnvironment[];
+  projects?: ProductProjectOption[];
+  features?: ProductFeatureOption[];
   loading: boolean;
   onClose: () => void;
   onSubmit: (value: GenerateApiKeyInput) => void;
@@ -50,11 +53,70 @@ export function GenerateApiKeyDrawer(props: Props) {
     setValue(initial);
     props.onClose();
   };
+  const selectedProjectFeatureOptions = useMemo(() => {
+    const list = (props.features ?? []).filter(
+      (feature) => feature.project_id === value.defaultProjectId,
+    );
+    if (list.length === 0) return [];
+
+    const categories = list.filter(
+      (item) => !item.parent_id || item.level === 1,
+    );
+    const subMap = new Map<number, typeof list>();
+
+    list.forEach((item) => {
+      if (item.parent_id || item.level > 1) {
+        const parentId = item.parent_id ?? 0;
+        if (!subMap.has(parentId)) subMap.set(parentId, []);
+        subMap.get(parentId)!.push(item);
+      }
+    });
+
+    const groups: Array<{
+      label: string;
+      options: Array<{ value: number; label: string }>;
+    }> = [];
+
+    categories.forEach((cat) => {
+      const subs = subMap.get(cat.category_id) ?? [];
+      groups.push({
+        label: `${cat.category_name} (#${cat.category_id})`,
+        options: [
+          {
+            value: cat.category_id,
+            label: `${cat.category_name} (Category Main)`,
+          },
+          ...subs.map((sub) => ({
+            value: sub.category_id,
+            label: `${sub.category_name} (#${sub.category_id})`,
+          })),
+        ],
+      });
+    });
+
+    subMap.forEach((subs, parentId) => {
+      if (
+        parentId !== 0 &&
+        !categories.some((c) => c.category_id === parentId)
+      ) {
+        groups.push({
+          label: `Category #${parentId}`,
+          options: subs.map((sub) => ({
+            value: sub.category_id,
+            label: `${sub.category_name} (#${sub.category_id})`,
+          })),
+        });
+      }
+    });
+
+    return groups;
+  }, [props.features, value.defaultProjectId]);
+
   return (
     <Drawer
       title="Generate API key"
       open={props.open}
-      width={480}
+      size={480}
       onClose={close}
       destroyOnHidden
       footer={
@@ -89,16 +151,46 @@ export function GenerateApiKeyDrawer(props: Props) {
         <Form.Item label="Product">
           <Input value={props.productName} disabled />
         </Form.Item>
-        <Form.Item label="Environment">
+        <Form.Item label="Environment" required validateStatus={error("environmentId") ? "error" : undefined} help={error("environmentId")}>
           <Select
             allowClear
             value={value.environmentId}
             onChange={(environmentId) => setValue({ ...value, environmentId })}
-            placeholder="All product environments"
+            placeholder="Select the environment that may send logs"
             options={props.environments.map((item) => ({
               value: item.environmentId,
               label: `${item.name} (${item.code})`,
             }))}
+          />
+        </Form.Item>
+        <Form.Item label="Default project" extra="Logs sent with this key are automatically classified into this project.">
+          <Select
+            allowClear
+            value={value.defaultProjectId}
+            onChange={(defaultProjectId) =>
+              setValue({ ...value, defaultProjectId, defaultCategoryId: undefined })
+            }
+            placeholder="Leave unclassified at product level"
+            options={(props.projects ?? []).map((project) => ({
+              value: project.project_id,
+              label: `${project.project_name} (#${project.project_id})`,
+            }))}
+          />
+        </Form.Item>
+        <Form.Item label="Default feature" extra="Optional. Choose the most specific destination for this source.">
+          <Select
+            allowClear
+            disabled={!value.defaultProjectId}
+            value={value.defaultCategoryId}
+            onChange={(defaultCategoryId) =>
+              setValue({ ...value, defaultCategoryId })
+            }
+            placeholder={
+              value.defaultProjectId
+                ? "Leave at project level"
+                : "Choose a project first"
+            }
+            options={selectedProjectFeatureOptions}
           />
         </Form.Item>
         <Form.Item label="Description">

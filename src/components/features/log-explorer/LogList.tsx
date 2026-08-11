@@ -1,13 +1,14 @@
 /* eslint-disable react-hooks/refs -- dnd-kit sortable exposes ref callback bindings during render. */
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { Button, Checkbox, Empty, Popover, Skeleton, Tooltip } from "antd";
+import { Button, Checkbox, Empty, Popover, Select, Skeleton, Tooltip } from "antd";
 import {
   AppstoreOutlined,
   HolderOutlined,
   StarFilled,
   MenuFoldOutlined,
   FilterOutlined,
+  ClockCircleOutlined,
 } from "@ant-design/icons";
 import {
   DndContext,
@@ -26,29 +27,21 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import type { FavoriteField } from "@/services/custom-field-favorite.service";
 import type { SearchRecord } from "@/services/log-search.service";
-import {
-  getCustomFieldValue,
-  getRecordId,
-  getValue,
-} from "@/features/log-explorer/log-utils";
+import { getCustomFieldValue, getRecordId, getValue } from "@/utils/log-utils";
 import {
   favoriteFieldDefinitionId,
   favoriteLogColumnKey,
   isFavoriteLogColumn,
   useLogExplorerStore,
-} from "@/features/log-explorer/store/useLogExplorerStore";
-import type {
-  BuiltInLogColumn,
-  LogColumn,
-} from "@/features/log-explorer/store/useLogExplorerStore";
+} from "@/store/useLogExplorerStore";
+import type { BuiltInLogColumn, LogColumn } from "@/store/useLogExplorerStore";
 
 const builtInLabels: Record<BuiltInLogColumn, string> = {
   timestamp: "Timestamp",
   level: "Level",
   product: "Product",
-  endpoint: "Endpoint",
+  hierarchy: "Hierarchy",
   message: "Message",
-  duration: "Duration",
 };
 const builtInColumns = Object.keys(builtInLabels) as BuiltInLogColumn[];
 const getFavoriteLabel = (field: FavoriteField) =>
@@ -60,13 +53,82 @@ const getColumnLabel = (column: LogColumn, favorites: FavoriteField[]) => {
   );
   return field ? getFavoriteLabel(field) : "Custom field";
 };
+
+//  LogList
 const getColumnWidth = (column: LogColumn) => {
-  if (column === "timestamp") return "148px";
+  if (column === "timestamp") return "156px";
   if (column === "level") return "76px";
   if (column === "product") return "112px";
-  if (column === "duration") return "88px";
+  if (column === "hierarchy") return "minmax(210px,1.1fr)";
   if (column === "message") return "minmax(240px,1.4fr)";
   return "minmax(160px,.8fr)";
+};
+
+export const formatTimestamp = (raw: string, timeZone: string = "Asia/Bangkok") => {
+  if (!raw || raw === "—" || raw === "-") return "—";
+  try {
+    const date = new Date(raw);
+    if (isNaN(date.getTime())) return raw;
+
+    const targetTz =
+      timeZone === "local"
+        ? Intl.DateTimeFormat().resolvedOptions().timeZone
+        : timeZone;
+
+    return date.toLocaleString("sv-SE", { timeZone: targetTz }).replace("T", " ");
+  } catch {
+    return raw;
+  }
+};
+
+const renderTimestampCell = (value: string, query: string, timeZone: string) => {
+  if (!value || value === "—") return "—";
+  const formatted = formatTimestamp(value, timeZone);
+  const bkkFormatted = formatTimestamp(value, "Asia/Bangkok");
+  const utcFormatted = formatTimestamp(value, "UTC");
+
+  return (
+    <Tooltip
+      title={
+        <div style={{ fontSize: "12px", lineHeight: "1.6" }}>
+          <div><strong>Bangkok (GMT+7):</strong> {bkkFormatted}</div>
+          <div><strong>UTC:</strong> {utcFormatted}</div>
+          <div style={{ color: "#9ca3af", marginTop: "2px" }}><strong>Raw:</strong> {value}</div>
+        </div>
+      }
+      placement="top"
+    >
+      <span>
+        <Highlight text={formatted} query={query} />
+      </span>
+    </Tooltip>
+  );
+};
+
+const renderHierarchyCell = (value: string, query: string) => {
+  if (!value || value === "—") return "—";
+  const segments = value.split(/\s*[/>]\s*/).filter(Boolean);
+  if (segments.length <= 1) {
+    return <Highlight text={value} query={query} />;
+  }
+  return (
+    <Tooltip title={`Hierarchy: ${value}`} placement="top">
+      <span className="log-hierarchy-breadcrumbs">
+        {segments.map((seg, idx) => (
+          <span key={idx} className="log-hierarchy-crumb-wrap">
+            {idx > 0 && <span className="log-hierarchy-sep">›</span>}
+            <span
+              className={`log-hierarchy-crumb ${
+                idx === segments.length - 1 ? "is-leaf" : ""
+              }`}
+            >
+              <Highlight text={seg} query={query} />
+            </span>
+          </span>
+        ))}
+      </span>
+    </Tooltip>
+  );
 };
 
 interface LogListProps {
@@ -225,6 +287,7 @@ const LogRow = memo(function LogRow({
   columns,
   favorites,
   query,
+  timeZone,
   onSelect,
   onToggle,
   onOpen,
@@ -236,6 +299,7 @@ const LogRow = memo(function LogRow({
   columns: LogColumn[];
   favorites: FavoriteField[];
   query: string;
+  timeZone: string;
   onSelect: () => void;
   onToggle: () => void;
   onOpen: () => void;
@@ -272,6 +336,7 @@ const LogRow = memo(function LogRow({
       if (levelVal === "WARNING") levelVal = "WARN";
     }
   }
+
   const values: Record<string, string> = {
     timestamp: getValue(
       record,
@@ -294,43 +359,27 @@ const LogRow = memo(function LogRow({
       "data.product_code",
       "product_id",
     ),
-    endpoint: getValue(
+    hierarchy: getValue(
       record,
-      "path",
-      "url",
-      "request_path",
-      "endpoint",
-      "route",
-      "uri",
-      "payload.path",
-      "payload.url",
-      "payload.request_path",
-      "data.path",
-      "data.url",
-      "data.endpoint",
-      "request.path",
-      "request.url",
+      "feature_full_path",
+      "payload.feature_full_path",
+      "data.feature_full_path",
+      "project_name",
+      "payload.project_name",
+      "project_id",
+      "payload.project_id",
+      "metadata.actor.project_id",
+      "payload.metadata.actor.project_id",
+      "actor.project_id",
+      "payload.actor.project_id",
+      "custom_fields.project_id",
+      "payload.custom_fields.project_id",
     ),
     message: messageVal,
-    duration: getValue(
-      record,
-      "latency_ms",
-      "duration_ms",
-      "duration",
-      "latency",
-      "response_time",
-      "elapsed_ms",
-      "time_taken",
-      "payload.duration_ms",
-      "payload.latency_ms",
-      "data.duration_ms",
-      "data.duration",
-    ),
   };
   for (const field of favorites)
     values[favoriteLogColumnKey(field.field_definition_id)] =
       getCustomFieldValue(record, field.field_path ?? field.field_key);
-  if (values.duration !== "—") values.duration = `${values.duration} ms`;
   const gridStyle = {
     "--log-grid-template": ["40px", ...columns.map(getColumnWidth)].join(" "),
   } as CSSProperties;
@@ -344,14 +393,7 @@ const LogRow = memo(function LogRow({
       onDoubleClick={onOpen}
       aria-selected={active}
     >
-      <div role="cell" className="log-select-cell">
-        <Checkbox
-          checked={checked}
-          onClick={(event) => event.stopPropagation()}
-          onChange={onToggle}
-          aria-label="Select log"
-        />
-      </div>
+      <div role="cell" className="log-select-cell"></div>
       {columns.map((column) => {
         const value = values[column] ?? "—";
         return (
@@ -359,10 +401,14 @@ const LogRow = memo(function LogRow({
             key={column}
             role="cell"
             className={`log-cell ${isFavoriteLogColumn(column) ? "log-cell--custom" : `log-cell--${column}`}`}
-            title={value}
+            title={column === "timestamp" || column === "hierarchy" ? undefined : value}
           >
-            {column === "message" ? (
+            {column === "timestamp" ? (
+              renderTimestampCell(value, query, timeZone)
+            ) : column === "message" ? (
               <Highlight text={value} query={query} />
+            ) : column === "hierarchy" ? (
+              renderHierarchyCell(value, query)
             ) : (
               value
             )}
@@ -376,6 +422,13 @@ const LogRow = memo(function LogRow({
 export function LogList(props: LogListProps) {
   const sentinel = useRef<HTMLDivElement>(null);
   const [focused, setFocused] = useState(0);
+  const [timeZone, setTimeZone] = useState<string>(() => {
+    try {
+      return localStorage.getItem("omnilogs_timezone") || "Asia/Bangkok";
+    } catch {
+      return "Asia/Bangkok";
+    }
+  });
   const explorer = useLogExplorerStore();
   const { hasMore, onLoadMore } = props;
   useEffect(() => {
@@ -427,7 +480,6 @@ export function LogList(props: LogListProps) {
               onClick={() => explorer.setFiltersOpen(!explorer.filtersOpen)}
               aria-label="Toggle filters"
             >
-              {/* Hide & Open text button */}
               {explorer.filtersOpen ? "Hide" : "Show"}
             </Button>
           </Tooltip>
@@ -436,20 +488,40 @@ export function LogList(props: LogListProps) {
             <span> logs</span>
           </div>
         </div>
-        <Popover
-          trigger="click"
-          placement="bottomRight"
-          content={
-            <ColumnChooser
-              columns={props.columns}
-              favorites={props.favorites}
-              onColumnsChange={onColumnsOrderChange}
-              onFavoriteReorder={props.onFavoriteReorder}
-            />
-          }
-        >
-          <Button icon={<AppstoreOutlined />}>Columns</Button>
-        </Popover>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <Select
+            value={timeZone}
+            onChange={(val) => {
+              setTimeZone(val);
+              try {
+                localStorage.setItem("omnilogs_timezone", val);
+              } catch {
+                // Ignore storage error
+              }
+            }}
+            options={[
+              { value: "Asia/Bangkok", label: "GMT+7 (Bangkok)" },
+              { value: "UTC", label: "UTC (+00:00)" },
+              { value: "local", label: "System Local" },
+            ]}
+            aria-label="Select timezone"
+            style={{ width: 155 }}
+          />
+          <Popover
+            trigger="click"
+            placement="bottomRight"
+            content={
+              <ColumnChooser
+                columns={props.columns}
+                favorites={props.favorites}
+                onColumnsChange={onColumnsOrderChange}
+                onFavoriteReorder={props.onFavoriteReorder}
+              />
+            }
+          >
+            <Button icon={<AppstoreOutlined />}>Columns</Button>
+          </Popover>
+        </div>
       </header>
       <div className="log-table" role="table">
         <div className="log-table__header" style={gridStyle} role="row">
@@ -480,6 +552,7 @@ export function LogList(props: LogListProps) {
                 columns={props.columns}
                 favorites={props.favorites}
                 query={props.query}
+                timeZone={timeZone}
                 onSelect={() => props.onSelect(id)}
                 onToggle={() => props.onToggle(id)}
                 onOpen={props.onOpen}

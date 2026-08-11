@@ -19,9 +19,8 @@
 .audit-filter-card,
 .audit-table-card {
   margin-top: 20px;
-  border: 1px solid #eeeafc;
   border-radius: 16px;
-  box-shadow: 0 8px 28px rgba(44, 28, 100, 0.05);
+  box-shadow: 0 8px 28px rgba(33, 33, 33, 0.05);
 }
 .audit-filter-card .ant-select {
   width: 100%;
@@ -33,7 +32,7 @@
   padding: 0;
 }
 .audit-table .ant-table-thead > tr > th {
-  background: #faf9ff;
+  background: #f6f6f6;
   color: #5f5b6b;
   font-size: 12px;
   font-weight: 600;
@@ -45,7 +44,7 @@
   padding-bottom: 14px;
 }
 .audit-table .ant-table-tbody > tr:hover > td {
-  background: #faf9ff !important;
+  background: #f6f6f6 !important;
 }
 .audit-table .ant-pagination {
   padding: 0 20px;
@@ -75,10 +74,10 @@
   overflow: auto;
   margin: 0;
   padding: 16px;
-  border: 1px solid #e9e6f3;
+  border: 1px solid #d9cab3;
   border-radius: 12px;
-  background: #faf9fc;
-  color: #302c3a;
+  background: #f6f6f6;
+  color: #212121;
   font:
     12px/1.65 ui-monospace,
     SFMono-Regular,

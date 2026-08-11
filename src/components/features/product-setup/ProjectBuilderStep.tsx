@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Button, Input, Card, Tag, Popconfirm, Empty, Tooltip } from "antd";
 import {
   PlusOutlined,
@@ -8,8 +8,8 @@ import {
   CloseOutlined,
   AppstoreAddOutlined,
 } from "@ant-design/icons";
-import type { ProjectInfo } from "@/features/product-setup/types/productSetup.types";
-import { toCode } from "@/features/product-setup/utils/hierarchyValidator";
+import type { ProjectInfo } from "@/types/productSetup.types";
+import { toCode } from "@/utils/product-setup/hierarchyValidator";
 
 interface ProjectBuilderStepProps {
   productName: string;
@@ -27,11 +27,7 @@ export function ProjectBuilderStep({
   const [newProjectName, setNewProjectName] = useState("");
   const [newDescription, setNewDescription] = useState("");
   const [isAdding, setIsAdding] = useState(false);
-  const localIdRef = useRef(0);
-  const nextProjectId = () => {
-    localIdRef.current += 1;
-    return `proj_${localIdRef.current}`;
-  };
+  const nextProjectId = () => `proj_${crypto.randomUUID()}`;
 
   const handleAddDefaultProject = () => {
     const code = toCode(`${productCode}_MAIN`);
@@ -146,9 +142,11 @@ export function ProjectBuilderStep({
                     <span className="font-semibold text-zinc-900 text-base">
                       {proj.project_name}
                     </span>
-                    <Tag className="font-mono text-xs uppercase bg-zinc-100 border-zinc-200 text-zinc-800">
-                      {proj.project_code}
-                    </Tag>
+                    {proj.project_id ? (
+                      <Tag color="blue" className="font-mono text-xs">
+                        Project ID: {proj.project_id}
+                      </Tag>
+                    ) : null}
                     {!proj.is_active && <Tag color="error">Disabled</Tag>}
                   </div>
                   {proj.description && (

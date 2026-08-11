@@ -3,9 +3,7 @@ import { ROUTES, PERMISSIONS } from "@/constants";
 import {
   DashboardPage,
   UsersPage,
-  SettingsPage,
   ForbiddenPage,
-  LiveTailPage,
   AuditLogsPage,
   LogsExplorePage,
   ProductCreatePage,
@@ -25,6 +23,8 @@ export interface RouteConfig {
   requiredPermissions?: string[];
   /** เธ•เนเธญเธเธกเธต permission เธ—เธธเธ เธ•เธฑเธง (default: false) */
   requireAll?: boolean;
+  /** Platform roles that are not allowed to open this route. */
+  forbiddenRoles?: string[];
 }
 
 /**
@@ -46,6 +46,7 @@ export const adminRoutes: RouteConfig[] = [
     path: ROUTES.USERS,
     element: <UsersPage />,
     requiredPermissions: [PERMISSIONS.USER_VIEW],
+    forbiddenRoles: ["user"],
   },
   // TODO: เน€เธเธดเนเธกเธซเธเนเธฒเนเธเธญเธเธฒเธเธ•
   // {
@@ -53,15 +54,6 @@ export const adminRoutes: RouteConfig[] = [
   //   element: <RolesPage />,
   //   requiredPermissions: [PERMISSIONS.ROLE_VIEW],
   // },
-  {
-    path: ROUTES.SETTINGS,
-    element: <SettingsPage />,
-    requiredPermissions: [PERMISSIONS.SETTINGS_VIEW],
-  },
-  {
-    path: ROUTES.LOGS_LIVE,
-    element: <LiveTailPage />,
-  },
   {
     path: ROUTES.LOGS_EXPLORE,
     element: <LogsExplorePage />,
@@ -73,6 +65,7 @@ export const adminRoutes: RouteConfig[] = [
   {
     path: ROUTES.PRODUCTS,
     element: <ProductCreatePage />,
+    forbiddenRoles: ["user"],
   },
   {
     path: ROUTES.FORBIDDEN,
@@ -81,5 +74,6 @@ export const adminRoutes: RouteConfig[] = [
   {
     path: ROUTES.CONNECTIONS,
     element: <Connections />,
+    forbiddenRoles: ["user"],
   },
 ];
